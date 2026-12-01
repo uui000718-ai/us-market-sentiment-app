@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparePremiums, expectedSession, freshness, number, recentEvents, validReport, validContext, validPremiums } from "../app/lib/market.ts";
+import { comparePremiums, expectedSession, freshness, number, recentEvents, validReport, validPremiums } from "../app/lib/market.ts";
 
 test("missing values are never converted to zero", () => {
   assert.equal(number(null), "—");
@@ -55,13 +55,6 @@ test("demo and malformed cache cannot pass the live report contract", () => {
   assert.equal(validReport({ mode: "preview", indicators: [], decision: {} }), false);
   assert.equal(validReport(null), false);
   assert.equal(validReport({ mode: "live", generated_at: "broken", indicators: [{}], decision: {} }), false);
-});
-
-test("context rejects corrupt series but preserves explicit missing values", () => {
-  const report = { schema_version: 1, fetched_at: "2026-11-06T00:00:00Z", items: [{ id: "real_yield", kind: "yield", value: null, series: [] }] };
-  assert.equal(validContext(report), true);
-  assert.equal(validContext({ ...report, items: [] }), false);
-  assert.equal(validContext({ ...report, items: [{ ...report.items[0], series: [{ date: "2026-11-05", value: "unknown" }] }] }), false);
 });
 
 test("premium contract rejects legacy mixed NAV history and accepts missing IOPV without inventing zero", () => {

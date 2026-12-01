@@ -11,6 +11,24 @@ import app
 
 
 class SentimentTests(unittest.TestCase):
+    def test_official_naaim_public_table_preserves_delayed_survey_dates(self):
+        records = [
+            ("08/05/2026", "82.55"), ("08/26/2026", "102.66"),
+            ("08/12/2026", "95.52"), ("08/19/2026", "94.49"),
+            ("12/30/2026", "199.00"), ("08/26/2026", "0.0"),
+        ]
+        body = "<table><tr><th>Date</th><th>NAAIM Number</th></tr>" + "".join(
+            f"<tr><td>{day}</td><td>{val}</td></tr>" for day, val in records
+        ) + "</table>"
+        result = app.parse_naaim_public_table(body, as_of=date(2026, 12, 2))
+        self.assertEqual(result["date"], "2026-08-26")
+        self.assertEqual(result["exposure"], 102.66)
+        self.assertAlmostEqual(result["four_week_average"], 93.805)
+        self.assertFalse(app.buy_signal_fresh(result, as_of=date(2026, 12, 2))[0])
+        self.assertEqual(app.build_decision({"naaim": result}, {}, {}, as_of=date(2026, 12, 2))["available_indicators"], 0)
+        incomplete = app.parse_naaim_public_table(body.replace("08/12/2026", "07/01/2026"), as_of=date(2026, 12, 2))
+        self.assertIsNone(incomplete["four_week_average"])
+
     def test_yahoo_rejects_incomplete_vix_and_future_daily_bars(self):
         ny = ZoneInfo("America/New_York")
         stamps = [datetime(2026, 12, day, hour, tzinfo=ny).timestamp()

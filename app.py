@@ -270,19 +270,59 @@ def _xlsx_rows(payload: bytes) -> list[list[str]]:
     return rows
 
 
+NAAIM_PAGE_URL = "https://naaim.org/programs/naaim-exposure-index/"
+NAAIM_PUBLIC_TABLE_URL = "https://index.naaim.org/embeddable/table"
+
+
+def parse_naaim_public_table(body: str, *, as_of: date | None = None) -> dict[str, Any]:
+    """Use actual survey dates from the publicly embedded, delayed official table."""
+    as_of = as_of or datetime.now(EASTERN).date()
+    parser = _TableParser()
+    parser.feed(body)
+    header = next((i for i, row in enumerate(parser.rows)
+                   if [cell.casefold() for cell in row[:2]] == ["date", "naaim number"]), None)
+    if header is None:
+        raise ValueError("未找到NAAIM官方公开表的日期和指数列")
+    records: dict[date, float] = {}
+    for row in parser.rows[header + 1:]:
+        if len(row) < 2:
+            continue
+        try:
+            day = datetime.strptime(row[0], "%m/%d/%Y").date()
+            value = float(row[1])
+        except ValueError:
+            continue
+        if day <= as_of and math.isfinite(value) and -200 <= value <= 200:
+            records.setdefault(day, value)
+    recent = sorted(records, reverse=True)[:4]
+    if not recent:
+        raise ValueError("NAAIM官方公开表没有有效调查记录")
+    latest = recent[0]
+    complete_weeks = len(recent) == 4 and all(
+        5 <= (newer - older).days <= 9 for newer, older in zip(recent, recent[1:])
+    )
+    return {
+        "date": latest.isoformat(),
+        "exposure": records[latest],
+        "four_week_average": statistics.mean(records[day] for day in recent) if complete_weeks else None,
+        "score": clamp(records[latest]),
+        "source": "NAAIM官方公开表（延迟约三个月）",
+    }
+
+
 def fetch_naaim() -> dict[str, Any]:
-    page_url = "https://www.naaim.org/programs/naaim-exposure-index/"
     xlsx_url = os.getenv("NAAIM_XLSX_URL", "").strip()
     candidates: list[dict[str, Any]] = []
     errors: list[str] = []
     try:
+        public_table = http_bytes(NAAIM_PUBLIC_TABLE_URL, referer=NAAIM_PAGE_URL)
+        candidates.append(parse_naaim_public_table(public_table.decode("utf-8")))
+    except Exception as official_error:
+        errors.append(f"NAAIM官方公开表失败（{official_error}）")
+    try:
         if not xlsx_url:
-            page = http_bytes(page_url).decode("utf-8", "ignore")
-            matches = re.findall(r"https?[^\"'<> ]+?\.xlsx", html.unescape(page), re.I)
-            if not matches:
-                raise ValueError("NAAIM 页面未提供公开 Excel")
-            xlsx_url = matches[0]
-        payload = http_bytes(xlsx_url, referer=page_url)
+            raise ValueError("未配置NAAIM_XLSX_URL")
+        payload = http_bytes(xlsx_url, referer=NAAIM_PAGE_URL)
         records: list[tuple[str, float]] = []
         for row in _xlsx_rows(payload)[1:]:
             if len(row) < 2:
@@ -305,8 +345,9 @@ def fetch_naaim() -> dict[str, Any]:
             "score": clamp(latest_exposure),
             "source": "NAAIM官方Excel",
         })
-    except Exception as official_error:
-        errors.append(f"NAAIM官方源失败（{official_error}）")
+    except Exception as workbook_error:
+        if xlsx_url:
+            errors.append(f"NAAIM授权Excel失败（{workbook_error}）")
     try:
         candidates.append(fetch_macromicro_naaim())
     except Exception as macromicro_error:
@@ -682,7 +723,7 @@ def build_decision(
     if naaim:
         naaim_fresh, naaim_age = buy_signal_fresh(naaim, as_of=as_of)
         exposure = float(naaim["exposure"])
-        four_week_average = float(naaim["four_week_average"])
+        four_week_average = naaim.get("four_week_average")
         if naaim_fresh:
             available.add("naaim")
             if exposure < 70:
@@ -691,7 +732,7 @@ def build_decision(
                 trigger("naaim", "buy", 1.5, f"NAAIM {exposure:.2f} < 75")
             elif exposure < 80:
                 trigger("naaim", "buy", 1.0, f"NAAIM {exposure:.2f} < 80")
-            if four_week_average > 95:
+            if four_week_average is not None and four_week_average > 95:
                 trigger("naaim", "sell", 1.5, f"NAAIM 4周均值 {four_week_average:.2f} > 95")
         else:
             age_text = "日期无效" if naaim_age is None else f"已{naaim_age}天"
@@ -812,9 +853,11 @@ def collect(demo: bool = False) -> dict[str, Any]:
     naaim = source_data.get("naaim")
     if naaim:
         naaim_fresh, _ = buy_signal_fresh(naaim)
+        mean = naaim.get("four_week_average")
+        mean_text = f"{mean:.2f}" if mean is not None else "样本不足"
         items.append(indicator(
             "naaim", "NAAIM 主动经理暴露指数", naaim["score"], f"{naaim['exposure']:.2f}",
-            f"4周均值 {naaim['four_week_average']:.2f}；{naaim.get('source', 'NAAIM')}；数据日期 {naaim['date']}"
+            f"4周均值 {mean_text}；{naaim.get('source', 'NAAIM')}；数据日期 {naaim['date']}"
             f"{stale_buy_note(naaim).replace('不参与买入提示', '不参与综合判断')}",
             20 if naaim_fresh else 0,
         ))

@@ -59,7 +59,9 @@ test("upstream failure returns 503 instead of a simulated investment recommendat
 
 test("optional module failure preserves a valid core report", async () => {
   const original = globalThis.fetch;
+  const requested = [];
   globalThis.fetch = async (input) => {
+    requested.push(new URL(String(input)).pathname.split("/").at(-1));
     if (String(input).includes("latest.json")) return Response.json({
       mode: "live", generated_at: "2026-11-04T22:00:00Z", market_date: "2026-11-04",
       indicators: [{ name: "vix", value: "17.0", detail: "行情日期 2026-11-04", score: 75 }],
@@ -75,7 +77,8 @@ test("optional module failure preserves a valid core report", async () => {
     assert.equal(payload.decision.recommendation, "观望");
     assert.equal(payload.dca, null);
     assert.equal(payload.premiums, null);
-    assert.equal(payload.market_context, null);
-    assert.equal(payload.module_errors.length, 3);
+    assert.equal(Object.hasOwn(payload, "market_context"), false);
+    assert.equal(payload.module_errors.length, 2);
+    assert.deepEqual(requested.sort(), ["etf-premiums.json", "latest.json", "nasdaq-dca.json"]);
   } finally { globalThis.fetch = original; }
 });

@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://uui000718-ai.github.io/us-market-sentiment-app/data/"
-FILES = ("nasdaq-dca.json", "etf-premiums.json", "market-context.json")
+FILES = ("nasdaq-dca.json", "etf-premiums.json")
 
 
 def restore(name):
@@ -33,5 +33,5 @@ def restore(name):
 
 
 if __name__ == "__main__":
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=len(FILES)) as pool:
         list(pool.map(restore, FILES))
