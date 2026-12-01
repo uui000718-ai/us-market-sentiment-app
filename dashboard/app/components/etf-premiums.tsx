@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { finite, number, time, validPremiums } from "../lib/market";
+import { comparePremiums, finite, number, time, validPremiums } from "../lib/market";
 import type { Premiums } from "../lib/market";
 
 const COLORS = ["#6aa9c8", "#71c7a6", "#c9f174", "#e5a93f", "#cc5a49"];
@@ -10,6 +10,7 @@ export default function EtfPremiums({ data }: { data?: Premiums | null }) {
   const [code, setCode] = useState("159501");
   const premiums = validPremiums(data) ? data : null;
   const fund = premiums?.funds.find(x => x.code === code) || premiums?.funds[0];
+  const comparison = comparePremiums(premiums?.funds ?? []);
   const total = fund?.sample_count || 0;
   let count = 0;
   const gradient = fund?.distribution.map((x, i) => {
@@ -20,6 +21,18 @@ export default function EtfPremiums({ data }: { data?: Premiums | null }) {
     <div className="section-heading"><div><p className="section-kicker">NASDAQ ETF PREMIUM · IOPV</p><h2>纳指ETF溢价查询</h2></div><span className="count-chip">{premiums?.funds.length || "—"}只基金</span></div>
     {fund ? <div className="premium-result" aria-live="polite">
       <label className="fund-selector">选择场内基金<select value={fund.code} onChange={e => setCode(e.target.value)}>{premiums?.funds.map(x => <option key={x.code} value={x.code}>{x.code} · {x.name}</option>)}</select></label>
+      <details className="premium-compare">
+        <summary>比较 {premiums?.funds.length} 支 ETF 的参考溢价</summary>
+        {comparison.date ? <>
+          <p>北京时间 {comparison.date} 盘后快照，按溢价从低到高。点基金名称查看历史分布。</p>
+          <table aria-label="同交易日盘后 IOPV 参考溢价">
+            <thead><tr><th scope="col">基金</th><th scope="col">参考溢价</th></tr></thead>
+            <tbody>{comparison.eligible.map(row => <tr key={row.code}><th scope="row"><button type="button" aria-pressed={row.code === fund.code} onClick={() => setCode(row.code)}><b>{row.code}</b> {row.name}</button></th><td>{number(row.current.premium, 2, "%")}</td></tr>)}</tbody>
+          </table>
+        </> : <p>暂没有可比较的盘后快照。</p>}
+        {comparison.excluded.length > 0 && <p>未纳入比较：{comparison.excluded.map(row => row.code).join("、")}（盘中、日期不同、来源延迟或数据缺失）。</p>}
+        <p>同日快照的采集时点可能略有差异。溢价比较不代表投资排序，跟踪标的也可能不同。</p>
+      </details>
       <div className="premium-stats">
         <div><span>最新参考溢价 · IOPV</span><strong>{number(fund.current.premium, 2, "%")}</strong><small>{fund.current.status === "intraday" ? "盘中快照" : "收盘后快照"} {fund.current.quote_date || "未知"} {fund.current.quote_at ? time(fund.current.quote_at).slice(-5) : ""}</small></div>
         <div><span>{total >= 120 ? "近120个交易日百分位" : `已积累${total}日 · 百分位`}</span><strong>{number(fund.percentile, 1, "%")}</strong><small>{finite(fund.percentile) ? `高于或等于${number(fund.percentile, 1)}%的同口径收盘样本` : "至少20个有效收盘样本后显示"}</small></div>

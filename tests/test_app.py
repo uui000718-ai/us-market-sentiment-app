@@ -11,6 +11,38 @@ import app
 
 
 class SentimentTests(unittest.TestCase):
+    def test_yahoo_rejects_incomplete_vix_and_future_daily_bars(self):
+        ny = ZoneInfo("America/New_York")
+        stamps = [datetime(2026, 12, day, hour, tzinfo=ny).timestamp()
+                  for day, hour in [(2, 9), (1, 3)]]
+        stamps.append(datetime(2026, 11, 30, 9, 30, tzinfo=ny).timestamp())
+        data = {"timestamp": stamps, "indicators": {"quote": [{"close": [31, 36, 24]}]}}
+        for hour, minute in [(6, 12), (16, 0), (16, 29)]:
+            result = app.closed_yahoo_history(data, "^VIX", datetime(2026, 12, 1, hour, minute, tzinfo=ny))
+            self.assertEqual(result["dates"], ["2026-11-30"])
+            self.assertEqual(result["closes"], [24])
+        after = app.closed_yahoo_history(data, "^VIX", datetime(2026, 12, 1, 16, 30, tzinfo=ny))
+        self.assertEqual(after["dates"], ["2026-11-30", "2026-12-01"])
+        self.assertEqual(after["closes"], [24, 36])
+
+    def test_market_date_requires_matching_vix_and_qqq_not_other_sources(self):
+        data = {"^VIX": {"dates": ["2026-11-30"]}, "QQQ": {"dates": ["2026-11-30"]},
+                "^NDX": {"dates": ["2026-12-01"]}}
+        self.assertEqual(app.shared_decision_date(data), "2026-11-30")
+        data["QQQ"]["dates"] = ["2026-11-27"]
+        self.assertIsNone(app.shared_decision_date(data))
+        self.assertIsNone(app.shared_decision_date({"^VIX": data["^VIX"]}))
+
+    def test_missing_matching_date_does_not_overwrite_buy_history(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "signals.json"
+            day = datetime.now(app.EASTERN).date().isoformat()
+            app.update_buy_signal_history({"market_date": day, "decision": {"recommendation": "建议买入"}}, path)
+            saved = path.read_bytes()
+            events = app.update_buy_signal_history({"market_date": None, "decision": {"recommendation": "观望"}}, path)
+            self.assertEqual(path.read_bytes(), saved)
+            self.assertEqual([e["market_date"] for e in events], [day])
+
     def test_aaii_prefers_current_official_history_table(self):
         page = b"""
         <table><tr><th>Reported Date</th><th>Bullish</th><th>Neutral</th><th>Bearish</th></tr>

@@ -16,7 +16,7 @@ import statistics
 import sys
 import time
 import zipfile
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time as wall_time, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -42,6 +42,10 @@ DECISION_WEIGHTS = {
 }
 BUY_SIGNAL_WINDOW_DAYS = 180
 BUY_RECOMMENDATIONS = {"建议买入", "强烈买入"}
+EASTERN = ZoneInfo("America/New_York")
+# VIX is calculated through 16:15 ET on regular sessions. Wait another
+# 15 minutes before accepting today's daily candle for any decision input.
+CLOSE_DATA_READY = wall_time(16, 30)
 
 
 def load_dotenv(path: Path = ROOT / ".env") -> None:
@@ -65,9 +69,32 @@ def pct_change(values: list[float], periods: int) -> float | None:
     return values[-1] / values[-periods - 1] - 1
 
 
-def yahoo_history(symbol: str, days: int = 220) -> dict[str, Any]:
-    end = int(time.time())
-    start = int((datetime.now(timezone.utc) - timedelta(days=days * 2)).timestamp())
+def closed_yahoo_history(result: dict[str, Any], symbol: str, now: datetime) -> dict[str, Any]:
+    eastern = now.astimezone(EASTERN)
+    cutoff = eastern.date() if eastern.time() >= CLOSE_DATA_READY else eastern.date() - timedelta(days=1)
+    indicators = result.get("indicators", {})
+    series = (indicators.get("adjclose") or [{}])[0].get("adjclose")
+    if not series:
+        series = (indicators.get("quote") or [{}])[0].get("close", [])
+    points: dict[str, float] = {}
+    for ts, value in zip(result.get("timestamp") or [], series or []):
+        try:
+            session = datetime.fromtimestamp(ts, EASTERN).date()
+            price = float(value)
+        except (OSError, OverflowError, ValueError, TypeError):
+            continue
+        if session <= cutoff and session.weekday() < 5 and math.isfinite(price) and price > 0:
+            points[session.isoformat()] = price
+    if not points:
+        raise ValueError(f"{symbol} 没有可用收盘行情")
+    dates = sorted(points)
+    return {"symbol": symbol, "dates": dates, "closes": [points[day] for day in dates]}
+
+
+def yahoo_history(symbol: str, days: int = 220, *, now: datetime | None = None) -> dict[str, Any]:
+    now = now or datetime.now(timezone.utc)
+    end = int(now.timestamp())
+    start = int((now - timedelta(days=days * 2)).timestamp())
     encoded = quote(symbol, safe="")
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}"
@@ -77,20 +104,13 @@ def yahoo_history(symbol: str, days: int = 220) -> dict[str, Any]:
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     with urlopen(request, timeout=timeout) as response:
         payload = json.load(response)
-    result = payload["chart"]["result"][0]
-    timestamps = result.get("timestamp", [])
-    indicators = result.get("indicators", {})
-    series = (indicators.get("adjclose") or [{}])[0].get("adjclose")
-    if not series:
-        series = (indicators.get("quote") or [{}])[0].get("close", [])
-    points = [
-        (datetime.fromtimestamp(ts, timezone.utc).date().isoformat(), float(value))
-        for ts, value in zip(timestamps, series)
-        if value is not None and math.isfinite(float(value))
-    ]
-    if not points:
-        raise ValueError(f"{symbol} 没有可用行情")
-    return {"symbol": symbol, "dates": [p[0] for p in points], "closes": [p[1] for p in points]}
+    return closed_yahoo_history(payload["chart"]["result"][0], symbol, now)
+
+
+def shared_decision_date(histories: dict[str, dict[str, Any]]) -> str | None:
+    vix = histories.get("^VIX", {}).get("dates", [])
+    qqq = histories.get("QQQ", {}).get("dates", [])
+    return vix[-1] if vix and qqq and vix[-1] == qqq[-1] else None
 
 
 def demo_history(symbol: str, days: int = 180) -> dict[str, Any]:
@@ -726,6 +746,7 @@ def build_decision(
 
 
 def collect(demo: bool = False) -> dict[str, Any]:
+    started_at = datetime.now(timezone.utc)
     histories: dict[str, dict[str, Any]] = {}
     source_data: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
@@ -759,7 +780,10 @@ def collect(demo: bool = False) -> dict[str, Any]:
                 errors.append(f"{name}: {type(exc).__name__}: {exc}")
         for symbol in ["^VIX", "QQQ", "^NDX"]:
             try:
-                histories[symbol] = yahoo_history(symbol, days=280 if symbol == "^NDX" else 220)
+                history = yahoo_history(symbol, days=280 if symbol == "^NDX" else 220, now=started_at)
+                if symbol == "QQQ" and len(history["closes"]) < 15:
+                    raise ValueError("计算 RSI14 的已收盘行情不足")
+                histories[symbol] = history
             except Exception as exc:
                 errors.append(f"{symbol}: {type(exc).__name__}: {exc}")
 
@@ -856,14 +880,15 @@ def collect(demo: bool = False) -> dict[str, Any]:
     valid = [item for item in items if item["score"] is not None]
     total_weight = sum(item["weight"] for item in valid)
     score = round(sum(item["score"] * item["weight"] for item in valid) / total_weight, 1) if total_weight else None
-    market_dates = [history["dates"][-1] for history in histories.values() if history.get("dates")]
-    market_dates.extend(data["date"] for data in source_data.values() if data.get("date"))
+    market_date = shared_decision_date(histories)
     decision = build_decision(source_data, histories, qqq_rsis)
+    if market_date is None:
+        decision["suppressed_signals"].append("VIX 与 QQQ RSI 缺少同日收盘行情，本次为参考快照，不写入买入信号历史。")
     reminder = naaim_update_reminder(naaim)
     return {
         "schema_version": 6,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "market_date": max(market_dates) if market_dates else None,
+        "market_date": market_date,
         "score": score,
         "label": sentiment_label(score) if score is not None else "数据不足",
         "mode": "demo" if demo else "live",
@@ -906,9 +931,10 @@ def update_buy_signal_history(
 
     market_date = str(report.get("market_date") or "")[:10]
     try:
-        report_date = datetime.strptime(market_date, "%Y-%m-%d").date()
+        report_date = date.fromisoformat(market_date)
     except ValueError:
-        return []
+        market_date = ""
+        report_date = datetime.now(EASTERN).date()
 
     decision = report.get("decision") or {}
     recommendation = str(decision.get("recommendation") or "数据不足")
@@ -925,8 +951,16 @@ def update_buy_signal_history(
             if item.get("direction") == "buy" and item.get("reason")
         ],
     }
-    records = [item for item in records if str(item.get("market_date")) != market_date]
-    records.append(record)
+    # No matching daily prices: retain prior episodes without writing a
+    # provisional watch/buy state or overwriting a newer historical report.
+    write_record = bool(market_date) and not any(
+        str(item.get("market_date", "")) > market_date for item in records
+    )
+    if write_record:
+        records = [item for item in records if str(item.get("market_date")) != market_date]
+        records.append(record)
+    else:
+        report_date = datetime.now(EASTERN).date()
 
     cutoff = report_date - timedelta(days=window_days - 1)
     filtered: list[dict[str, Any]] = []
@@ -953,15 +987,16 @@ def update_buy_signal_history(
             })
         previous_buy = current_buy
 
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps({
-            "schema_version": 1,
-            "window_days": window_days,
-            "records": filtered,
-        }, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    if write_record:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps({
+                "schema_version": 1,
+                "window_days": window_days,
+                "records": filtered,
+            }, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     return events
 
 
@@ -1033,7 +1068,10 @@ def _template_context(report: dict[str, Any]) -> dict[str, str]:
         "score": score_text,
         "score_number": "--" if score is None else f"{score:.1f}",
         "label": report["label"],
-        "session": f"美东时间 {format_market_date(report.get('market_date'))}收盘后",
+        "session": (
+            f"美东时间 {format_market_date(report['market_date'])}收盘后"
+            if report.get("market_date") else "美东时间 · 缺少同日收盘数据，本批仅供参考"
+        ),
         "coverage": f"{report['available_indicators']}/{report['total_indicators']}",
         "indicator_table": "\n".join([
             "| 指标 | 最新数据 | 参考信息 |",

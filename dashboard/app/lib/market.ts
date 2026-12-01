@@ -108,13 +108,27 @@ export function validReport(value: unknown): value is Report {
 }
 export function freshness(report: Report, now = new Date()) {
   const expected = expectedSession(now);
-  const quoteDates = report.indicators.filter((x) => ["vix", "qqq_rsi"].includes(x.name)).map((x) => x.detail.match(/行情日期 (\d{4}-\d{2}-\d{2})/)?.[1]).filter((x): x is string => !!x);
-  const latest = quoteDates.length ? [...quoteDates].sort()[0] : null;
-  const generatedDay = dayAt(new Date(report.generated_at));
-  const generatedHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", hourCycle: "h23" }).format(new Date(report.generated_at)));
-  const intraday = !!latest && latest === generatedDay && generatedHour < 16;
-  const stale = quoteDates.length < 2 || !latest || latest < expected;
-  return { expected, latest, intraday, stale, title: stale ? "收盘数据待更新" : intraday ? "含盘中数据" : "已覆盖最近收盘日" };
+  const dateOf = (name: string) => {
+    const item = report.indicators.find(x => x.name === name);
+    return item ? indicatorDate(item) : null;
+  };
+  const vix = dateOf("vix"), qqq = dateOf("qqq_rsi");
+  const atGeneration = expectedSession(new Date(report.generated_at));
+  const intraday = [vix, qqq].some(day => day !== null && day > atGeneration);
+  const latest = vix && vix === qqq && !intraday ? vix : null;
+  const stale = !latest || latest < expected;
+  const title = intraday ? "含未收盘行情" : !latest ? "同日收盘数据未齐" : stale ? "收盘数据待更新" : "已覆盖最近收盘日";
+  return { expected, latest, vix, qqq, intraday, stale, title };
+}
+
+export function comparePremiums(funds: PremiumFund[]) {
+  const usable = (fund: PremiumFund) => fund.current.status === "close" && !fund.current.retained
+    && !fund.current.error && !fund.error && finite(fund.current.premium)
+    && /^\d{4}-\d{2}-\d{2}$/.test(fund.current.quote_date);
+  const date = funds.filter(usable).map(x => x.current.quote_date).sort().at(-1) ?? null;
+  const included = (fund: PremiumFund) => usable(fund) && fund.current.quote_date === date;
+  const eligible = funds.filter(included).sort((a, b) => a.current.premium! - b.current.premium! || a.code.localeCompare(b.code));
+  return { date, eligible, excluded: funds.filter(x => !included(x)) };
 }
 export function indicatorDate(item: Indicator) { return item.detail.match(/(?:行情日期|数据日期|发布日期) (\d{4}-\d{2}-\d{2})/)?.[1] || null; }
 export function indicatorStatus(item: Indicator, now = new Date()) {

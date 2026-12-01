@@ -38,7 +38,7 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
       if (!validReport(next)) throw new Error("数据格式异常");
       setReport(next);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch { /* Storage is optional. */ }
-      setMessage(manual ? "已重新读取服务器数据；行情日期见下方状态。" : "");
+      setMessage(manual ? "已读取已发布的数据。此操作不会触发行情抓取，实际日期见下方。" : "");
     } catch {
       let cached: Report | null = null;
       try {
@@ -83,10 +83,11 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
 
     <section className={`sync-panel ${caution ? "warning" : report ? "ok" : "neutral"}`} aria-label="数据更新状态" aria-live="polite">
       <div className="sync-title"><span className="status-light"/><strong>{cached ? "读取失败 · 显示本机缓存" : fresh?.title || (attempted ? "暂时无法读取数据" : "正在读取最新数据")}</strong><span>{refreshing ? "同步中" : report ? "自动同步" : ""}</span></div>
-      <p>{fresh ? `应覆盖美东 ${fresh.expected} 收盘 · 当前行情 ${fresh.latest || "未知"}` : "打开页面、回到前台时会检查；停留期间每5分钟重新读取。"}</p>
-      {report && <div className="sync-times"><span>数据生成（北京）<b>{time(report.generated_at)}</b></span><span>服务读取（北京）<b>{time(report.read_at)}</b></span></div>}
-      {fresh?.intraday && <p className="sync-explain">此批行情生成于美股收盘前，暂不能视为当日最终收盘值。</p>}
-      {fresh?.stale && <p className="sync-explain">抓取或发布可能延迟，下方保留原始日期及上次判断。</p>}
+      <p>{fresh ? `应覆盖美东 ${fresh.expected} 收盘` : "打开页面、回到前台时会检查；停留期间每5分钟重新读取。"}</p>
+      {fresh && <div className="sync-observations"><span>VIX 行情 <b>{fresh.vix || "未获取"}</b></span><span>QQQ RSI 行情 <b>{fresh.qqq || "未获取"}</b></span></div>}
+      {report && <div className="sync-times"><span>报告生成（北京）<b>{time(report.generated_at)}</b></span><span>上次读取（北京）<b>{time(report.read_at)}</b></span></div>}
+      {fresh?.intraday && <p className="sync-explain">本批含尚未收盘的行情，不能作为同日收盘判断。</p>}
+      {fresh?.stale && !fresh.intraday && <p className="sync-explain">{fresh.latest ? "收盘数据尚未覆盖预期交易日，请查看实际行情日期。" : "两项日线未齐或日期不一致，本批仅供参考。"}</p>}
     </section>
     {message && <p className="inline-message" role="status">{message}</p>}
 
@@ -94,7 +95,7 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
       <section className="active-module" aria-label="纳指主动加仓指标">
         <div className="module-head"><div><p className="section-kicker">NASDAQ-100 ACTIVE ALLOCATION</p><h2>纳指主动加仓指标</h2></div><span className="source-chip">自有指标</span></div>
         <div className="hero-card">
-          <div><p className="hero-date">{caution ? "本批数据判断" : "最近收盘判断"} · 美东 {fresh?.latest || report.market_date || "未知"}</p><h3>{decision?.recommendation || "数据不足"}</h3><p className="hero-description">五项指标加权 · {decision?.available_indicators ?? "—"}/5 项可用</p></div>
+          <div><p className="hero-date">{fresh?.latest ? `${caution ? "较早收盘判断" : "最近收盘判断"} · 美东 ${fresh.latest}` : "参考快照 · 缺少同日收盘数据"}</p><h3>{decision?.recommendation || "数据不足"}</h3><p className="hero-description">五项指标加权 · {decision?.available_indicators ?? "—"}/5 项可用</p></div>
           <div className={`decision-score ${finite(decision?.score) && decision.score >= 20 ? "positive" : finite(decision?.score) && decision.score <= -20 ? "negative" : "neutral"}`}><strong>{signed(decision?.score)}</strong><span>买入决策分</span></div>
           <div className="score-scale"><i style={{ left: `${finite(decision?.score) ? (Math.max(-100, Math.min(100, decision.score)) + 100) / 2 : 50}%` }}/></div><div className="score-labels"><span>偏向卖出 −100</span><span>观望</span><span>+100 偏向买入</span></div>
           <details className="score-help"><summary>如何读懂这个分数</summary><p>买入决策分为 −100 至 +100，越高越偏向买入。≥50 强烈买入，≥20 建议买入，−20 至20之间观望。它是现有阈值规则的加权结果，不是上涨概率。</p><p>市场情绪温度 {number(report.score, 1)} / 100 · {report.label}。情绪温度与买入决策分是两种不同口径。</p></details>

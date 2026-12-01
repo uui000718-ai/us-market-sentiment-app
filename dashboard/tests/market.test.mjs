@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { expectedSession, freshness, number, recentEvents, validReport, validContext, validPremiums } from "../app/lib/market.ts";
+import { comparePremiums, expectedSession, freshness, number, recentEvents, validReport, validContext, validPremiums } from "../app/lib/market.ts";
 
 test("missing values are never converted to zero", () => {
   assert.equal(number(null), "—");
@@ -22,6 +22,30 @@ test("fresh request time cannot disguise stale or intraday market data", () => {
   ] };
   assert.equal(freshness(report, new Date("2026-11-05T01:00:00Z")).intraday, true);
   assert.equal(freshness(report, new Date("2026-11-06T01:00:00Z")).stale, true);
+});
+
+test("a newer unfinished VIX is not masked by the older QQQ date", () => {
+  const report = { generated_at: "2026-12-01T11:12:55Z", indicators: [
+    { name: "vix", detail: "行情日期 2026-12-01" },
+    { name: "qqq_rsi", detail: "行情日期 2026-11-30" },
+  ] };
+  const now = new Date("2026-12-01T15:55:19Z");
+  assert.deepEqual(freshness(report, now), { expected:"2026-11-30", latest:null, vix:"2026-12-01", qqq:"2026-11-30", intraday:true, stale:true, title:"含未收盘行情" });
+  report.indicators[0].detail = "行情日期 2026-11-30";
+  assert.equal(freshness(report, now).latest, "2026-11-30");
+  assert.equal(freshness(report, now).stale, false);
+});
+
+test("compares only latest same-day close snapshots; keeps zero and discounts", () => {
+  const fund = (code, premium, quote_date = "2026-12-01", status = "close", retained = false) =>
+    ({ code, current: { premium, quote_date, status, retained } });
+  const list = [fund("first", 17), fund("zero", 0), fund("discount", -1), fund("old", 2, "2026-11-30"),
+    fund("intraday", -9, "2026-12-02", "intraday"), fund("retained", -9, "2026-12-01", "close", true),
+    fund("missing", null)];
+  const result = comparePremiums(list);
+  assert.equal(result.date, "2026-12-01");
+  assert.deepEqual(result.eligible.map(x => x.code), ["discount", "zero", "first"]);
+  assert.deepEqual(result.excluded.map(x => x.code), ["old", "intraday", "retained", "missing"]);
 });
 test("180 natural-day window excludes old and future records", () => {
   const events = ["2026-11-06", "2026-11-05", "2026-05-10", "2026-05-09"].map(market_date => ({ market_date }));
