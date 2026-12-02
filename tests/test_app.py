@@ -144,9 +144,8 @@ class SentimentTests(unittest.TestCase):
         standard = app.render_report(report, "standard")
         self.assertIn("| AAII 投资者情绪 |", standard)
         self.assertIn("4周均值 78.60", standard)
-        self.assertIn("RSI1", standard)
-        self.assertIn("RSI6", standard)
-        self.assertIn("RSI14", standard)
+        self.assertRegex(standard, r"RSI6 \d+\.\d{2} / RSI14 \d+\.\d{2} / RSI21 \d+\.\d{2}")
+        self.assertNotRegex(standard, r"\bRSI1\b")
         self.assertIn("买入决策", standard)
         self.assertIn("触发理由", standard)
         self.assertIn("美东时间", standard)
@@ -159,6 +158,18 @@ class SentimentTests(unittest.TestCase):
     def test_wilder_rsi_for_rising_series(self):
         self.assertEqual(app.wilder_rsi([float(value) for value in range(1, 30)]), 100.0)
         self.assertEqual(app.wilder_rsi([3.0, 2.0], period=1), 0.0)
+
+    def test_short_qqq_history_keeps_existing_rsi_and_omits_rsi21(self):
+        original = app.demo_history
+
+        def short_qqq(symbol, *args, **kwargs):
+            return original(symbol, days=15) if symbol == "QQQ" else original(symbol, *args, **kwargs)
+
+        with patch("app.demo_history", side_effect=short_qqq):
+            report = app.collect(demo=True)
+        qqq = next(item for item in report["indicators"] if item["name"] == "qqq_rsi")
+        self.assertRegex(qqq["value"], r"^RSI6 \d+\.\d{2} / RSI14 \d+\.\d{2} / RSI21 —$")
+        self.assertEqual(report["decision"]["available_indicators"], 5)
 
     def test_fifty_two_week_position(self):
         drawdown = app.fifty_two_week_position([100.0, 120.0, 110.0])

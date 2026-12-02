@@ -902,10 +902,15 @@ def collect(demo: bool = False) -> dict[str, Any]:
     qqq = histories.get("QQQ", {}).get("closes", [])
     qqq_rsis: dict[int, float] = {}
     if qqq:
-        qqq_rsis = {period: wilder_rsi(qqq, period) for period in (1, 6, 14)}
+        periods = (6, 14, 21)
+        qqq_rsis = {period: wilder_rsi(qqq, period) for period in periods if len(qqq) > period}
+        rsi_values = " / ".join(
+            f"RSI{period} {qqq_rsis[period]:.2f}" if period in qqq_rsis else f"RSI{period} —"
+            for period in periods
+        )
         items.append(indicator(
             "qqq_rsi", "QQQ 日线 RSI", qqq_rsis[14],
-            f"RSI1 {qqq_rsis[1]:.2f} / RSI6 {qqq_rsis[6]:.2f} / RSI14 {qqq_rsis[14]:.2f}",
+            rsi_values,
             f"行情日期 {histories['QQQ']['dates'][-1]}；以RSI6触发：<30买入，≤20全仓规则提示", 20,
         ))
     else:
