@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://uui000718-ai.github.io/us-market-sentiment-app/data/"
-FILES = ("nasdaq-dca.json", "etf-premiums.json")
+FILES = ("nasdaq-dca.json", "etf-premiums.json", "macro-brief.json")
 
 
 def restore(name):

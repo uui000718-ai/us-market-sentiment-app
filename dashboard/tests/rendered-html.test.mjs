@@ -78,7 +78,8 @@ test("optional module failure preserves a valid core report", async () => {
     assert.equal(payload.dca, null);
     assert.equal(payload.premiums, null);
     assert.equal(Object.hasOwn(payload, "market_context"), false);
+    assert.equal(payload.macro_brief, null);
     assert.equal(payload.module_errors.length, 2);
-    assert.deepEqual(requested.sort(), ["etf-premiums.json", "latest.json", "nasdaq-dca.json"]);
+    assert.deepEqual(requested.sort(), ["etf-premiums.json", "latest.json", "macro-brief.json", "nasdaq-dca.json"]);
   } finally { globalThis.fetch = original; }
 });

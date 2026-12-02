@@ -41,6 +41,9 @@ jobs:
       - name: 获取第三方纳指12维度评分
         continue-on-error: true
         run: python scripts/fetch_btcdca.py
+      - name: 更新主要宏观消息与利率预期
+        continue-on-error: true
+        run: python scripts/fetch_macro_brief.py
       - name: 获取13只纳指ETF近120个交易日溢价数据
         continue-on-error: true
         run: python scripts/fetch_etf_premiums.py

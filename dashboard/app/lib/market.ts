@@ -8,7 +8,30 @@ export type Report = {
   ndx_52_week?: { latest: number; high: number; drawdown_pct: number; is_new_high: boolean; date: string } | null;
   buy_signal_history?: BuyEvent[]; reminders?: string[]; errors?: string[];
   dca?: Dca | null; premiums?: Premiums | null; module_errors?: string[];
+  macro_brief?: MacroBrief | null;
 };
+export type MacroBrief = {
+  schema_version: 1; fetched_at: string; partial?: boolean;
+  meeting: { date: string; decision_at: string } | null;
+  policy: { as_of: string; lower: number; upper: number; effr: number; retained?: boolean } | null;
+  expectation: { direction: "hike" | "hold" | "cut"; delta_bp: number; implied_rate: number; symbol: string; quote_at: string; contract_month: string; basis: "meeting-month" | "following-month" } | null;
+  news: { kind: string; label: string; summary: string; published_at: string; url: string; source: "FED" | "BEA"; retained?: boolean }[];
+};
+const dateStamp = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
+export function validMacro(value: unknown): value is MacroBrief {
+  if (!value || typeof value !== "object") return false;
+  const d = value as MacroBrief;
+  return d.schema_version === 1 && dateStamp(d.fetched_at)
+    && (d.meeting === null || (!!d.meeting && dateStamp(d.meeting.date) && dateStamp(d.meeting.decision_at)))
+    && (d.policy === null || (!!d.policy && dateStamp(d.policy.as_of) && [d.policy.lower, d.policy.upper, d.policy.effr].every(finite) && d.policy.lower <= d.policy.upper))
+    && (d.expectation === null || (!!d.expectation && !!d.meeting && !!d.policy && dateStamp(d.expectation.quote_at)
+      && ["hike", "hold", "cut"].includes(d.expectation.direction) && finite(d.expectation.delta_bp) && finite(d.expectation.implied_rate)
+      && typeof d.expectation.symbol === "string" && typeof d.expectation.contract_month === "string"
+      && ["meeting-month", "following-month"].includes(d.expectation.basis)))
+    && Array.isArray(d.news) && d.news.length <= 3 && d.news.every(row => !!row && typeof row.kind === "string"
+      && typeof row.label === "string" && typeof row.summary === "string" && dateStamp(row.published_at) && typeof row.url === "string"
+      && /^(https:\/\/www\.(?:bea\.gov|federalreserve\.gov))\//.test(row.url) && ["FED", "BEA"].includes(row.source));
+}
 export type Dimension = { score: number | null; value: number | null; dataType?: string; note?: string };
 export type Dca = {
   fetched_at: string;

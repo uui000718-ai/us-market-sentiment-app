@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparePremiums, expectedSession, freshness, number, recentEvents, validReport, validPremiums } from "../app/lib/market.ts";
+import { comparePremiums, expectedSession, freshness, number, recentEvents, validReport, validPremiums, validMacro } from "../app/lib/market.ts";
 
 test("missing values are never converted to zero", () => {
   assert.equal(number(null), "—");
@@ -55,6 +55,14 @@ test("demo and malformed cache cannot pass the live report contract", () => {
   assert.equal(validReport({ mode: "preview", indicators: [], decision: {} }), false);
   assert.equal(validReport(null), false);
   assert.equal(validReport({ mode: "live", generated_at: "broken", indicators: [{}], decision: {} }), false);
+});
+
+test("macro brief accepts unavailable rates but rejects unofficial news links", () => {
+  const data = {schema_version:1, fetched_at:"2026-12-02T00:00:00Z", meeting:null, policy:null, expectation:null,
+    news:[{kind:"fed",label:"会议纪要",summary:"",source:"FED",published_at:"2026-11-18T19:00:00Z",url:"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm"}]};
+  assert.equal(validMacro(data), true);
+  assert.equal(validMacro({...data, news:[{...data.news[0], url:"https://www.federalreserve.gov.example.com/fake"}]}), false);
+  assert.equal(validMacro({...data, expectation:{direction:"cut",delta_bp:-25}}), false);
 });
 
 test("premium contract rejects legacy mixed NAV history and accepts missing IOPV without inventing zero", () => {
