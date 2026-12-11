@@ -631,6 +631,16 @@
       "buy_reasons": [
         "纳指100预估市盈率 20.43x < 23x（强买入）"
       ]
+    },
+    {
+      "market_date": "2026-12-10",
+      "recorded_at": "2026-12-11T11:47:15+00:00",
+      "recommendation": "观望",
+      "decision_score": 12.5,
+      "is_buy": false,
+      "buy_reasons": [
+        "纳指100预估市盈率 19.77x < 23x（强买入）"
+      ]
     }
   ]
 }
