@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-12T01:54:43+00:00",
+  "meeting": {
+    "date": "2027-01-27",
+    "decision_at": "2027-01-27T14:00:00-05:00"
+  },
+  "policy": {
+    "as_of": "2026-12-10",
+    "lower": 4.0,
+    "upper": 4.25,
+    "effr": 4.14
+  },
+  "expectation": {
+    "implied_rate": 4.34,
+    "delta_bp": 20.0,
+    "direction": "hike",
+    "basis": "following-month",
+    "symbol": "ZQG27.CBT",
+    "quote_at": "2026-12-11T21:59:55+00:00",
+    "reference_as_of": "2026-12-10",
+    "contract_month": "2027-02"
+  },
+  "news": [
+    {
+      "kind": "fed",
+      "label": "美联储议息决定",
+      "summary": "",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "source": "FED"
+    },
+    {
+      "kind": "gdp",
+      "label": "美国 GDP",
+      "summary": "2026 年第 3 季度，实际 GDP 环比折年率 +4.3%",
+      "published_at": "2026-11-25T13:30:00+00:00",
+      "url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+      "source": "BEA"
+    },
+    {
+      "kind": "pce",
+      "label": "美国 PCE 与居民收支",
+      "summary": "PCE 物价同比 +3.8%",
+      "published_at": "2026-11-25T13:30:00+00:00",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+      "source": "BEA"
+    }
+  ],
+  "partial": false
+}
