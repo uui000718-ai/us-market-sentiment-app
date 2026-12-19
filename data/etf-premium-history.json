@@ -359,7 +359,7 @@
         "premium": 16.563,
         "vendor_premium": 16.56,
         "quote_at": "2026-12-18T16:14:45+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -721,7 +721,7 @@
         "premium": 16.9433,
         "vendor_premium": 16.94,
         "quote_at": "2026-12-18T16:14:45+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -1083,7 +1083,7 @@
         "premium": 14.7475,
         "vendor_premium": 14.75,
         "quote_at": "2026-12-18T16:14:55+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -1445,7 +1445,7 @@
         "premium": 13.4724,
         "vendor_premium": 13.47,
         "quote_at": "2026-12-18T16:14:30+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -1807,7 +1807,7 @@
         "premium": 15.6779,
         "vendor_premium": 15.68,
         "quote_at": "2026-12-18T16:14:30+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -2169,7 +2169,7 @@
         "premium": 33.6325,
         "vendor_premium": 33.63,
         "quote_at": "2026-12-18T16:14:45+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -2531,7 +2531,7 @@
         "premium": 17.1107,
         "vendor_premium": 17.11,
         "quote_at": "2026-12-18T16:14:49+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -2893,7 +2893,7 @@
         "premium": 15.7109,
         "vendor_premium": 15.71,
         "quote_at": "2026-12-18T16:14:30+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -3255,7 +3255,7 @@
         "premium": 16.2283,
         "vendor_premium": 16.23,
         "quote_at": "2026-12-18T16:14:44+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -3617,7 +3617,7 @@
         "premium": 14.0373,
         "vendor_premium": 14.04,
         "quote_at": "2026-12-18T16:14:18+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -3979,7 +3979,7 @@
         "premium": 14.2246,
         "vendor_premium": 14.22,
         "quote_at": "2026-12-18T16:14:49+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -4341,7 +4341,7 @@
         "premium": 12.4975,
         "vendor_premium": 12.5,
         "quote_at": "2026-12-18T16:14:51+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
@@ -4703,7 +4703,7 @@
         "premium": 12.5166,
         "vendor_premium": 12.52,
         "quote_at": "2026-12-18T16:14:52+08:00",
-        "retrieved_at": "2026-12-19T01:41:46+00:00",
+        "retrieved_at": "2026-12-19T05:25:20+00:00",
         "source": "tencent-quote",
         "basis": "iopv",
         "session": "close"
