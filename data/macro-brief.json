@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-19T05:25:19+00:00",
+  "meeting": {
+    "date": "2027-01-27",
+    "decision_at": "2027-01-27T14:00:00-05:00"
+  },
+  "policy": {
+    "as_of": "2026-12-17",
+    "lower": 4.0,
+    "upper": 4.25,
+    "effr": 4.14
+  },
+  "expectation": {
+    "implied_rate": 4.35,
+    "delta_bp": 21.0,
+    "direction": "hike",
+    "basis": "following-month",
+    "symbol": "ZQG27.CBT",
+    "quote_at": "2026-12-18T21:59:48+00:00",
+    "reference_as_of": "2026-12-17",
+    "contract_month": "2027-02"
+  },
+  "news": [
+    {
+      "kind": "fed",
+      "label": "美联储议息决定",
+      "summary": "",
+      "published_at": "2026-12-09T19:00:00+00:00",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "source": "FED"
+    }
+  ],
+  "partial": false
+}
