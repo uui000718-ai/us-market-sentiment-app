@@ -169,7 +169,8 @@ class SentimentTests(unittest.TestCase):
             report = app.collect(demo=True)
         qqq = next(item for item in report["indicators"] if item["name"] == "qqq_rsi")
         self.assertRegex(qqq["value"], r"^RSI6 \d+\.\d{2} / RSI14 \d+\.\d{2} / RSI21 —$")
-        self.assertEqual(report["decision"]["available_indicators"], 5)
+        self.assertEqual(report["legacy_decision"]["available_indicators"], 5)
+        self.assertIsNone(report["decision"]["score"])
 
     def test_fifty_two_week_position(self):
         drawdown = app.fifty_two_week_position([100.0, 120.0, 110.0])
@@ -200,7 +201,8 @@ class SentimentTests(unittest.TestCase):
         histories = {"^VIX": {"closes": [36.0]}}
         decision = app.build_decision(source_data, histories, {1: 0.0, 6: 18.0, 14: 19.5}, as_of=date(2026, 8, 5))
         self.assertEqual(decision["recommendation"], "强烈买入")
-        self.assertTrue(decision["full_position_signal"])
+        self.assertTrue(decision["extreme_oversold"])
+        self.assertNotIn("全仓", str(decision))
         self.assertEqual(decision["buy_triggers"], 4)
         self.assertEqual(decision["sell_triggers"], 2)
         reasons = "\n".join(item["reason"] for item in decision["triggers"])

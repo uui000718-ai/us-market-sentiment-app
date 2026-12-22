@@ -26,6 +26,8 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
+from dip_strategy import VERSION, closed_day, evaluate, latest_session, rsi6, unavailable
+
 
 ROOT = Path(__file__).resolve().parent
 USER_AGENT = (
@@ -83,7 +85,7 @@ def closed_yahoo_history(result: dict[str, Any], symbol: str, now: datetime) -> 
             price = float(value)
         except (OSError, OverflowError, ValueError, TypeError):
             continue
-        if session <= cutoff and session.weekday() < 5 and math.isfinite(price) and price > 0:
+        if session <= cutoff and not closed_day(session) and math.isfinite(price) and price > 0:
             points[session.isoformat()] = price
     if not points:
         raise ValueError(f"{symbol} 没有可用收盘行情")
@@ -680,7 +682,7 @@ def build_decision(
     available: set[str] = set()
     triggers: list[dict[str, str]] = []
     suppressed_signals: list[str] = []
-    full_position_signal = False
+    extreme_oversold = False
 
     def trigger(indicator_name: str, direction: str, strength: float, reason: str) -> None:
         signed = strength if direction == "buy" else -strength
@@ -753,8 +755,8 @@ def build_decision(
         available.add("qqq_rsi")
         rsi6 = float(qqq_rsis[6])
         if rsi6 <= 20:
-            full_position_signal = True
-            trigger("qqq_rsi", "buy", 2.0, f"QQQ RSI6 {rsi6:.2f} ≤ 20（全仓买入规则提示）")
+            extreme_oversold = True
+            trigger("qqq_rsi", "buy", 2.0, f"QQQ RSI6 {rsi6:.2f} ≤ 20（极度超卖，尚不能确认止跌）")
         elif rsi6 < 30:
             trigger("qqq_rsi", "buy", 1.0, f"QQQ RSI6 {rsi6:.2f} < 30")
 
@@ -774,7 +776,7 @@ def build_decision(
     return {
         "score": weighted_score,
         "recommendation": recommendation,
-        "full_position_signal": full_position_signal,
+        "extreme_oversold": extreme_oversold,
         "buy_triggers": buy_triggers,
         "sell_triggers": sell_triggers,
         "available_indicators": len(available),
@@ -786,6 +788,19 @@ def build_decision(
     }
 
 
+def daily_decision(histories, now, demo=False):
+    day = shared_decision_date(histories)
+    eastern = now.astimezone(EASTERN)
+    cutoff = eastern.date() - timedelta(days=int(eastern.time() < CLOSE_DATA_READY))
+    if not day or (not demo and day != latest_session(cutoff)):
+        return unavailable("QQQ 和 VIX 未同步至最近完整交易日，本批不记录信号")
+    qqq = histories["QQQ"]
+    prices = qqq["closes"]
+    fear = histories["^VIX"]
+    lookup = dict(zip(fear["dates"], fear["closes"]))
+    return evaluate(prices, rsi6(prices), [lookup.get(d) for d in qqq["dates"]], len(prices) - 1)
+
+
 def collect(demo: bool = False) -> dict[str, Any]:
     started_at = datetime.now(timezone.utc)
     histories: dict[str, dict[str, Any]] = {}
@@ -794,7 +809,7 @@ def collect(demo: bool = False) -> dict[str, Any]:
     if demo:
         histories = {
             "^VIX": demo_history("^VIX"),
-            "QQQ": demo_history("QQQ"),
+            "QQQ": demo_history("QQQ", days=280),
             "^NDX": demo_history("^NDX", days=280),
         }
         today = datetime.now(timezone.utc).date().isoformat()
@@ -821,7 +836,7 @@ def collect(demo: bool = False) -> dict[str, Any]:
                 errors.append(f"{name}: {type(exc).__name__}: {exc}")
         for symbol in ["^VIX", "QQQ", "^NDX"]:
             try:
-                history = yahoo_history(symbol, days=280 if symbol == "^NDX" else 220, now=started_at)
+                history = yahoo_history(symbol, days=280 if symbol in ("^NDX", "QQQ") else 220, now=started_at)
                 if symbol == "QQQ" and len(history["closes"]) < 15:
                     raise ValueError("计算 RSI14 的已收盘行情不足")
                 histories[symbol] = history
@@ -911,7 +926,7 @@ def collect(demo: bool = False) -> dict[str, Any]:
         items.append(indicator(
             "qqq_rsi", "QQQ 日线 RSI", qqq_rsis[14],
             rsi_values,
-            f"行情日期 {histories['QQQ']['dates'][-1]}；以RSI6触发：<30买入，≤20全仓规则提示", 20,
+            f"行情日期 {histories['QQQ']['dates'][-1]}；RSI6 < 30 触发买入分，≤ 20 为极度超卖", 20,
         ))
     else:
         items.append(indicator("qqq_rsi", "QQQ 日线 RSI", None, "不可用", "QQQ 行情获取失败", 20))
@@ -929,12 +944,14 @@ def collect(demo: bool = False) -> dict[str, Any]:
     total_weight = sum(item["weight"] for item in valid)
     score = round(sum(item["score"] * item["weight"] for item in valid) / total_weight, 1) if total_weight else None
     market_date = shared_decision_date(histories)
-    decision = build_decision(source_data, histories, qqq_rsis)
-    if market_date is None:
-        decision["suppressed_signals"].append("VIX 与 QQQ RSI 缺少同日收盘行情，本次为参考快照，不写入买入信号历史。")
+    legacy = build_decision(source_data, histories, qqq_rsis)
+    decision = daily_decision(histories, started_at, demo)
+    if decision["score"] is None:
+        market_date = None
     reminder = naaim_update_reminder(naaim)
     return {
-        "schema_version": 6,
+        "schema_version": 7,
+        "legacy_decision": legacy,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "market_date": market_date,
         "score": score,
@@ -947,7 +964,7 @@ def collect(demo: bool = False) -> dict[str, Any]:
         "decision": decision,
         "reminders": [reminder] if reminder else [],
         "errors": errors,
-        "disclaimer": "以上为用户自定义阈值生成的规则信号，仅供信息参考，不构成投资建议。全仓提示不代表适合个人风险承受能力；各数据源更新频率不同，请结合仓位、估值滞后和最新市场情况独立判断。",
+        "disclaimer": "规则信号仅供信息参考，不构成投资建议。超卖不等于止跌；请留意各项数据的观测日期。",
     }
 
 
@@ -987,9 +1004,11 @@ def update_buy_signal_history(
     decision = report.get("decision") or {}
     recommendation = str(decision.get("recommendation") or "数据不足")
     existing = next((item for item in records if str(item.get("market_date")) == market_date), None)
+    version = decision.get("version", "v1")
     record = {
         "market_date": market_date,
-        "recorded_at": str(existing.get("recorded_at")) if existing else str(report.get("generated_at") or ""),
+        "version": version,
+        "recorded_at": str(existing.get("recorded_at")) if existing and existing.get("version", "v1") == version else str(report.get("generated_at") or ""),
         "recommendation": recommendation,
         "decision_score": decision.get("score"),
         "is_buy": recommendation in BUY_RECOMMENDATIONS,
@@ -1004,10 +1023,14 @@ def update_buy_signal_history(
     write_record = bool(market_date) and not any(
         str(item.get("market_date", "")) > market_date for item in records
     )
+    if existing and version == VERSION:
+        # Freeze the first published observation. Never backdate a new rule or
+        # a late revision to a time when it was not actually available.
+        write_record = False
     if write_record:
         records = [item for item in records if str(item.get("market_date")) != market_date]
         records.append(record)
-    else:
+    elif not market_date:
         report_date = datetime.now(EASTERN).date()
 
     cutoff = report_date - timedelta(days=window_days - 1)
@@ -1020,13 +1043,21 @@ def update_buy_signal_history(
         if cutoff <= item_date <= report_date:
             filtered.append(item)
     filtered.sort(key=lambda item: str(item["market_date"]))
+    prior = max((r for r in records if str(r.get("market_date", "")) < cutoff.isoformat()),
+                key=lambda r: r["market_date"], default=None)
+    if (prior and filtered and prior.get("is_buy") and filtered[0].get("is_buy")
+            and prior.get("version", "v1") == filtered[0].get("version", "v1")):
+        filtered[0]["continuation"] = True
 
     events: list[dict[str, Any]] = []
     previous_buy = False
+    previous_version = None
     for item in filtered:
         current_buy = bool(item.get("is_buy"))
-        if current_buy and not previous_buy:
+        item_version = item.get("version", "v1")
+        if current_buy and (not previous_buy or previous_version != item_version) and not item.get("continuation"):
             events.append({
+                "version": item_version,
                 "market_date": item["market_date"],
                 "recorded_at": item.get("recorded_at", ""),
                 "recommendation": item.get("recommendation", "建议买入"),
@@ -1034,6 +1065,7 @@ def update_buy_signal_history(
                 "buy_reasons": item.get("buy_reasons", []),
             })
         previous_buy = current_buy
+        previous_version = item_version
 
     if write_record:
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -1101,8 +1133,10 @@ def _template_context(report: dict[str, Any]) -> dict[str, str]:
     decision = report.get("decision", {})
     trigger_lines = []
     for item in decision.get("triggers", []):
-        icon = "🟢 买入" if item["direction"] == "buy" else "🔴 卖出"
+        icon = "计分项" if decision.get("version") == VERSION else item["direction"]
         trigger_lines.append(f"- **{icon}**｜{item['reason']}")
+    for reason in decision.get("blocked", []):
+        trigger_lines.append(f"- **待确认**｜{reason}")
     for reason in decision.get("suppressed_signals", []):
         trigger_lines.append(f"- **⚪ 数据过期**｜{reason}")
     if not trigger_lines:
@@ -1131,7 +1165,7 @@ def _template_context(report: dict[str, Any]) -> dict[str, str]:
         "decision_recommendation": decision.get("recommendation", "数据不足"),
         "decision_score": decision_score_text,
         "decision_coverage": f"{decision.get('available_indicators', 0)}/{decision.get('total_indicators', 5)}",
-        "decision_weights": (
+        "decision_weights": "V2｜回撤25 · 超卖25 · 恐慌25 · 趋势10 · 修复15；满60分且通过条件才触发" if decision.get("version") == VERSION else (
             "AAII 20%｜预估市盈率 10%｜NAAIM 数据过期（本期不计）｜VIX 25%｜QQQ RSI 25%"
             if any(reason.startswith("NAAIM数据") for reason in decision.get("suppressed_signals", []))
             else "AAII 20%｜预估市盈率 10%｜NAAIM 20%｜VIX 25%｜QQQ RSI 25%"

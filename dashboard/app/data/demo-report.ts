@@ -13,7 +13,7 @@ export const demoReport = {
     { name: "naaim", label: "NAAIM 主动经理暴露指数", score: 79.7, value: "79.70", detail: "4周均值 85.58；GitHub手动记录；数据日期 2026-07-29", weight: 20 },
     { name: "cftc_positioning", label: "CFTC机构仓位（参考）", score: 72.5, value: "净仓位 +47.6% / 3年百分位 72.5%", detail: "多仓 58.4% / 空仓 10.8%；4周均值 +48.3%；数据日期 2026-07-28；权重0%", weight: 0 },
     { name: "vix", label: "VIX 恐慌指数", score: 74.1, value: "17.17", detail: "行情日期 2026-08-05；数值越高代表隐含波动越大", weight: 20 },
-    { name: "qqq_rsi", label: "QQQ 日线 RSI", score: 58.5, value: "RSI1 100.00 / RSI6 73.29 / RSI14 58.55", detail: "行情日期 2026-08-05；以RSI6触发：<30买入，≤20全仓提示", weight: 20 },
+    { name: "qqq_rsi", label: "QQQ 日线 RSI", score: 58.5, value: "RSI6 73.29 / RSI14 58.55 / RSI21 —", detail: "行情日期 2026-08-05；RSI6 < 30 触发买入分，≤ 20 为极度超卖", weight: 20 },
   ],
   ndx_52_week: { latest: 29819.9, high: 30660.6, is_new_high: false, drawdown_pct: 2.7419, date: "2026-08-05" },
   decision: {

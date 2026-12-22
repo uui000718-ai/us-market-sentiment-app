@@ -1,5 +1,6 @@
 import { validReport, validPremiums, validMacro } from "./market";
 import type { Report } from "./market";
+import { validResearch } from "./research";
 
 export async function loadStaticReport(): Promise<Report> {
   const read = async (file: string) => {
@@ -7,10 +8,11 @@ export async function loadStaticReport(): Promise<Report> {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   };
-  const [main, dca, premiums, macro] = await Promise.allSettled([read("latest.json"), read("nasdaq-dca.json"), read("etf-premiums.json"), read("macro-brief.json")]);
+  const [main, dca, premiums, macro, research] = await Promise.allSettled([read("latest.json"), read("nasdaq-dca.json"), read("etf-premiums.json"), read("macro-brief.json"), read("research.json")]);
   if (main.status === "rejected" || !validReport(main.value)) throw new Error("实时数据暂不可用");
   return {
     ...main.value, delivery_mode: "live", read_at: new Date().toISOString(),
+    research: research.status === "fulfilled" && validResearch(research.value) ? research.value : null,
     dca: dca.status === "fulfilled" && dca.value?.twelve?.dimensions ? dca.value : null,
     premiums: premiums.status === "fulfilled" && validPremiums(premiums.value) ? premiums.value : null,
     macro_brief: macro.status === "fulfilled" && validMacro(macro.value) ? macro.value : null,

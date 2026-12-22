@@ -1,10 +1,13 @@
 export type Indicator = { name: string; label: string; score: number | null; value: string; detail: string; weight: number };
 export type Trigger = { indicator: string; direction: "buy" | "sell"; reason: string };
-export type BuyEvent = { market_date: string; recorded_at: string; recommendation: string; decision_score: number | null; buy_reasons: string[] };
+export type BuyEvent = { version?: string; market_date: string; recorded_at: string; recommendation: string; decision_score: number | null; buy_reasons: string[] };
 export type Report = {
+  research?: import("./research").Research | null;
   generated_at: string; market_date: string | null; score: number | null; label: string; mode: string;
   delivery_mode?: "live" | "cached"; read_at?: string; indicators: Indicator[];
-  decision: { score: number | null; recommendation: string; triggers: Trigger[]; suppressed_signals: string[]; weights: Record<string, number>; available_indicators?: number; strengths?: Record<string, number> };
+  decision: { version?:string; score: number | null; recommendation: string; eligible?:boolean; blocked?:string[];
+    parts?:{indicator:string; points:number; max:number; reason:string}[]; triggers: Trigger[]; suppressed_signals: string[]; weights: Record<string, number>; available_indicators?: number; strengths?: Record<string, number> };
+  legacy_decision?: { score:number|null; recommendation:string; suppressed_signals:string[] };
   ndx_52_week?: { latest: number; high: number; drawdown_pct: number; is_new_high: boolean; date: string } | null;
   buy_signal_history?: BuyEvent[]; reminders?: string[]; errors?: string[];
   dca?: Dca | null; premiums?: Premiums | null; module_errors?: string[];

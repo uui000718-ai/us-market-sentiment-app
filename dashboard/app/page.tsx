@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { finite, freshness, indicatorDate, indicatorStatus, names, number, recentEvents, time, validReport, weights } from "./lib/market";
+import { finite, freshness, indicatorDate, indicatorStatus, number, recentEvents, time, validReport } from "./lib/market";
 import type { Report } from "./lib/market";
 import { loadStaticReport } from "./lib/load-static";
 import EtfPremiums from "./components/etf-premiums";
 import MacroBriefPanel from "./components/macro-brief";
+import { RiskPanel, PositionPanel, Studies, FollowUp } from "./components/research";
 
-const CACHE_KEY = "market-pulse-report-v5-iopv";
+const CACHE_KEY = "market-pulse-report-v7-dip";
 const CODES: Record<string, string> = { aaii: "AA", ndx_forward_pe: "PE", naaim: "NA", cftc_positioning: "CF", vix: "VX", qqq_rsi: "RS" };
 const DIMENSIONS = [["pe", "PE估值"], ["pb", "PB估值"], ["macd", "MACD"], ["rsi", "RSI"], ["bollinger", "布林带"], ["ma50", "MA50"], ["ma200", "MA200"], ["vix", "VIX"], ["yield10y", "美债10Y"], ["dxy", "美元指数"], ["fearGreed", "恐惧贪婪"], ["aaii", "AAII"]];
 function signed(value: unknown) { return finite(value) ? `${value > 0 ? "+" : ""}${value.toFixed(1)}` : "—"; }
@@ -69,7 +70,7 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
 
   const fresh = report ? freshness(report, now) : null;
   const events = recentEvents(report?.buy_signal_history, now);
-  const decision = report?.decision;
+  const decision = report?.decision.version === "dip-v2" ? report.decision : null;
   const cached = report?.delivery_mode === "cached";
   const caution = cached || fresh?.stale || fresh?.intraday;
   const dca = report?.dca;
@@ -92,21 +93,39 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
     {message && <p className="inline-message" role="status">{message}</p>}
 
     {!report ? <section className="empty-card"><span className={refreshing ? "loader" : "empty-symbol"}>{refreshing ? "" : "↻"}</span><h2>{attempted ? "数据暂时不可用" : "正在同步市场快照"}</h2><p>{attempted ? "请检查网络后重试。未读取成功时不会展示模拟分数。" : "正在核对自有指标、第三方评分与ETF溢价。"}</p>{attempted && <button className="primary-button" onClick={() => void loadReport(true)}>重新读取</button>}</section> : <>
-      <section className="active-module" aria-label="纳指主动加仓指标">
-        <div className="module-head"><div><p className="section-kicker">NASDAQ-100 ACTIVE ALLOCATION</p><h2>纳指主动加仓指标</h2></div><span className="source-chip">自有指标</span></div>
+      <section className="active-module v2" aria-label="纳指主动加仓指标">
+        <div className="module-head"><div><p className="section-kicker">NASDAQ-100 ACTIVE ALLOCATION</p><h2>纳指主动加仓指标</h2></div><span className="source-chip">策略 V2</span></div>
         <div className="hero-card">
-          <div><p className="hero-date">{fresh?.latest ? `${caution ? "较早收盘判断" : "最近收盘判断"} · 美东 ${fresh.latest}` : "参考快照 · 缺少同日收盘数据"}</p><h3>{decision?.recommendation || "数据不足"}</h3><p className="hero-description">五项指标加权 · {decision?.available_indicators ?? "—"}/5 项可用</p></div>
-          <div className={`decision-score ${finite(decision?.score) && decision.score >= 20 ? "positive" : finite(decision?.score) && decision.score <= -20 ? "negative" : "neutral"}`}><strong>{signed(decision?.score)}</strong><span>买入决策分</span></div>
-          <div className="score-scale"><i style={{ left: `${finite(decision?.score) ? (Math.max(-100, Math.min(100, decision.score)) + 100) / 2 : 50}%` }}/></div><div className="score-labels"><span>偏向卖出 −100</span><span>观望</span><span>+100 偏向买入</span></div>
-          <details className="score-help"><summary>如何读懂这个分数</summary><p>买入决策分为 −100 至 +100，越高越偏向买入。≥50 强烈买入，≥20 建议买入，−20 至20之间观望。它是现有阈值规则的加权结果，不是上涨概率。</p><p>市场情绪温度 {number(report.score, 1)} / 100 · {report.label}。情绪温度与买入决策分是两种不同口径。</p></details>
+          <div><p className="hero-date">{report.market_date ? (caution ? "历史快照" : "最近收盘") + " · 美东 " + report.market_date : "等待完整收盘数据"}</p>
+            <h3>{!finite(decision?.score) ? "数据不足" : decision?.eligible ? "买入信号" : "观望"}</h3>
+            <p className="hero-description">QQQ 回撤与恐慌修复</p></div>
+          <div className={decision?.eligible ? "decision-score positive" : "decision-score neutral"}><strong>{number(decision?.score,0)}</strong><span>加仓分 / 100</span></div>
+          <div className="score-scale">{finite(decision?.score) && <i style={{left:decision.score+"%"}}/>}</div>
+          <div className="score-labels"><span>0</span><span>60 分起检查买入条件</span><span>100</span></div>
+          <div className="requirements">{decision?.eligible ? "已通过全部条件。高分反映恐慌与回撤程度，不代表风险更低。" :
+            [...(decision?.suppressed_signals || []), ...(decision?.blocked || [])].join(" · ")}</div>
+          <details className="score-help"><summary>何时触发买入？</summary>
+            <p>至少60分，QQQ 距252日收盘高点回撤 ≥5%，近3日 RSI6 最低值 &lt;30，且恐慌项得分。低于 MA200 时还须当日收涨、VIX 较近3日收盘高点回落至少3点。</p>
+            <p>只识别加仓机会，不是上涨概率或仓位比例。下方回撤卡使用纳指100点位，计分使用 QQQ 复权收盘价，两者可能略有不同。</p>
+            <a href="#backtest">查看回测及下行风险</a>
+          </details>
         </div>
       </section>
-
-      <section className="section-block insight-card" id="decision"><div className="section-heading"><div><p className="section-kicker">WHY THIS CALL</p><h2>本次判断依据</h2></div><span className="count-chip">{decision?.triggers.length || 0} 项触发</span></div>
-        <div className="trigger-list">{decision?.triggers.length ? decision.triggers.map((x, i) => <div className={`trigger-item ${x.direction}`} key={i}><span>{x.direction === "buy" ? "买" : "卖"}</span><p>{x.reason}</p></div>) : <p className="empty-state">没有指标达到预设触发阈值。</p>}{decision?.suppressed_signals.map((x, i) => <div className="trigger-item stale" key={`s${i}`}><span>旧</span><p>{x}</p></div>)}</div>
-        <details className="weights-detail"><summary>评分权重与数据覆盖</summary><div className="weight-grid">{Object.entries(weights).map(([key, value]) => { const item = report.indicators.find((x) => x.name === key); const excluded = !item || item.score === null || (key === "naaim" && indicatorStatus(item, now).tone === "warning"); return <div key={key}><span>{names[key]}</span><b>{value}%</b><small>{excluded ? "本批不计" : "原始设定"}</small></div>; })}</div><p>缺失项及过期NAAIM不参与本批综合判断，按其余可用项归一化；AAII与市盈率超过7天停止买入提示。</p></details>
+      <section className="section-block insight-card" id="decision">
+        <div className="section-heading"><div><p className="section-kicker">SCORE BREAKDOWN</p><h2>本次判断依据</h2></div><a className="count-chip" href="#backtest">历史检验 ↘</a></div>
+        <div className="contributions">{decision?.parts?.map(part=><div key={part.indicator}>
+          <div><b>{part.reason}</b><span>{part.points} / {part.max}</span></div>
+          <div><i style={{width:100*part.points/part.max+"%"}}/></div>
+        </div>)}</div>
+        <details className="weights-detail"><summary>各项分值与旧版对照</summary>
+          <p>回撤 ≥5% / 10% / 20% 得 10 / 20 / 25 分。近3日 RSI6 最低值 &lt;30 得15分，≤20 得25分。</p>
+          <p>近3日 VIX 峰值 ≥30 / 35 得20 / 25分。未达30时，若近3日中有一天高出10日均线至少15%，或有连续3日高出至少5%的区间在近3日内结束，得15分。各档不叠加。</p>
+          <p>QQQ 不低于 MA200 得10分。当日收涨得5分，VIX 从近3日收盘峰值回落至少3点得10分。</p>
+          <p>旧版五项分：{signed(report.legacy_decision?.score)}（−100 至 +100）。AAII、估值、NAAIM 仅作对照，不触发新版信号。情绪温度 {number(report.score)}/100 · {report.label}。</p>
+        </details>
       </section>
 
+      <RiskPanel data={report.research} current={!caution && fresh?.latest === report.research?.day}/>
       <MacroBriefPanel data={report.macro_brief} now={now}/>
       <section className="section-block" id="indicators"><div className="section-heading"><div><p className="section-kicker">DATA HEALTH</p><h2>指标与数据状态</h2></div><span className="count-chip">{report.indicators.length - unavailable}/{report.indicators.length} 已获取</span></div><div className="indicator-list">{report.indicators.map((item) => { const state = indicatorStatus(item, now); return <article className="indicator-card" key={item.name}><div className="indicator-code">{CODES[item.name] || "IN"}</div><div className="indicator-main"><div className="indicator-title-row"><h3>{item.label}</h3><span className={`status-dot ${state.tone}`}>{state.text}</span></div><p className="indicator-value">{item.value}</p><p className="indicator-detail">{cleanDetail(item.detail)}</p><span className="data-date">{indicatorDate(item) || "日期未知"} · {item.name === "cftc_positioning" ? "独立参考" : ["aaii", "naaim", "cftc_positioning"].includes(item.name) ? "周度更新" : item.name === "ndx_forward_pe" ? "以来源发布为准" : "日线行情"}</span></div></article>; })}</div></section>
 
@@ -114,9 +133,10 @@ export default function Home({ staticMode = false }: { staticMode?: boolean }) {
 
       <EtfPremiums data={report.premiums}/>
 
-      <section className="section-block trend-card" id="position"><div className="section-heading"><div><p className="section-kicker">52-WEEK POSITION</p><h2>距离52周高点</h2></div></div>{report.ndx_52_week ? <div className="high-position-card"><span>纳斯达克100 · {report.ndx_52_week.date}</span><strong>{report.ndx_52_week.is_new_high ? `新高 ${number(report.ndx_52_week.latest, 2)}` : `−${number(report.ndx_52_week.drawdown_pct, 2, "%")}`}</strong><p>当前 {number(report.ndx_52_week.latest, 2)} · 52周高点 {number(report.ndx_52_week.high, 2)}</p></div> : <p className="empty-state">行情暂未获取。</p>}</section>
+      <PositionPanel data={report.research} fallback={report.ndx_52_week}/>
+      <Studies data={report.research}/>
 
-      <section className="section-block history-card" id="history"><div className="section-heading"><div><p className="section-kicker">BUY SIGNAL HISTORY</p><h2>主动加仓信号记录</h2></div><span className="count-chip">近180天 · {events.length}次</span></div><p className="section-note">自有指标进入买入区间的首次记录日，连续买入不重复。按美东日期，最新记录在前。</p><div className="history-list">{events.length ? events.map((x) => <article className="history-item" key={`${x.market_date}-${x.recorded_at}`}><div className="history-date"><small>美东</small><strong>{x.market_date}</strong><span>{x.recommendation}</span></div><div className="history-content"><header><b>买入决策分</b><strong>{signed(x.decision_score)}</strong></header><ul>{x.buy_reasons?.map((reason, i) => <li key={i}>{reason}</li>)}</ul><small>首次记录 · 北京 {time(x.recorded_at)}</small></div></article>) : <p className="empty-state">近180天尚无已记录的买入信号。没有历史数据的日期不会补算。</p>}</div></section>
+      <section className="section-block history-card" id="history"><div className="section-heading"><div><p className="section-kicker">BUY SIGNAL HISTORY</p><h2>主动加仓信号记录</h2></div><span className="count-chip">近180天 · {events.length}次</span></div><p className="section-note">自有指标进入买入区间的首次记录日，连续买入不重复。按美东日期，最新记录在前。</p><div className="history-list">{events.length ? events.map((x) => <article className="history-item" key={`${x.market_date}-${x.recorded_at}`}><div className="history-date"><small>美东</small><strong>{x.market_date}</strong><span>{x.recommendation}</span></div><div className="history-content"><header><b>{x.version==="dip-v2" ? "V2 加仓分" : "旧版决策分"}</b><strong>{x.version==="dip-v2" ? number(x.decision_score,0) : signed(x.decision_score)}</strong></header><ul>{x.buy_reasons?.map((reason, i) => <li key={i}>{reason.replace(/（全仓[^）]*）/g, "（极度超卖）")}</li>)}</ul><small>首次记录 · 北京 {time(x.recorded_at)}</small><FollowUp info={report.research?.details[x.market_date]}/></div></article>) : <p className="empty-state">近180天尚无已记录的买入信号。没有历史数据的日期不会补算。</p>}</div></section>
     </>}
 
     {report && ((report.reminders?.length || 0) + (report.errors?.length || 0) + (report.module_errors?.length || 0) > 0) && <details className="source-notices"><summary>数据源提醒（{(report.reminders?.length || 0) + (report.errors?.length || 0) + (report.module_errors?.length || 0)}）</summary>{[...(report.reminders || []), ...(report.errors || []), ...(report.module_errors || [])].map((x, i) => <p key={i}>{x}</p>)}</details>}

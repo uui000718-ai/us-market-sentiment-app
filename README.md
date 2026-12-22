@@ -1,5 +1,7 @@
 # Market Pulse 美股情绪 APP
 
+首页使用 [V2 回撤与恐慌修复策略](docs/dip-v2.md)，实行 0–100 分加必要条件。原五项分仅供对照。实盘记录、历史事件回测与同期分批投入比较分开展示，不联动 ETF 溢价。
+
 公开访问地址：<https://uui000718-ai.github.io/us-market-sentiment-app/>
 
 项目每天通过 GitHub Actions 抓取 AAII、纳斯达克100预估市盈率、NAAIM、VIX、QQQ RSI 和 CFTC 机构仓位，生成 `site/data/latest.json` 并发布到 GitHub Pages。NAAIM 官方公开表为延迟数据，保留调查日期；超过 7 天不参与评分。

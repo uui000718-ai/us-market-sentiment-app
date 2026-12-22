@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://uui000718-ai.github.io/us-market-sentiment-app/data/"
-FILES = ("nasdaq-dca.json", "etf-premiums.json", "macro-brief.json")
+FILES = ("nasdaq-dca.json", "etf-premiums.json", "macro-brief.json", "research.json")
 
 
 def restore(name):
@@ -16,6 +16,8 @@ def restore(name):
         payload = json.loads(raw)
         if not isinstance(payload, dict) or not payload.get("fetched_at"):
             raise ValueError("Not a timestamped report")
+        if name == "research.json" and (payload.get("schema_version") != 2 or not payload.get("study")):
+            raise ValueError("Unknown research report")
         if name == "etf-premiums.json" and (payload.get("schema_version") != 2 or payload.get("basis") != "iopv"):
             raise ValueError("Legacy mixed NAV/IOPV premiums must not be restored")
         target = ROOT / "site" / "data" / name

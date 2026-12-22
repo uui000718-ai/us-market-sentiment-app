@@ -30,6 +30,8 @@ jobs:
           cache: pip
       - name: 安装依赖
         run: python -m pip install -r requirements.txt
+      - name: 检查指标与回测计算
+        run: python -m unittest discover -s tests
       - name: 恢复上次已发布的补充数据
         run: python scripts/restore_optional_reports.py
       - name: 抓取最新情绪数据
@@ -38,6 +40,10 @@ jobs:
           BUY_SIGNAL_HISTORY_PATH: data/buy-signal-history.json
           NDX_PE_PERCENTILE_YEARS: "10"
         run: python app.py
+      - name: 更新趋势、市场广度、波动率与信号回测
+        continue-on-error: true
+        timeout-minutes: 7
+        run: python research.py
       - name: 获取第三方纳指12维度评分
         continue-on-error: true
         run: python scripts/fetch_btcdca.py
