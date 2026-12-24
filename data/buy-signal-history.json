@@ -711,6 +711,18 @@
       "buy_reasons": [
         "纳指100预估市盈率 21.21x < 23x（强买入）"
       ]
+    },
+    {
+      "market_date": "2026-12-23",
+      "version": "dip-v2",
+      "recorded_at": "2026-12-24T02:55:51+00:00",
+      "recommendation": "观望",
+      "decision_score": 25,
+      "is_buy": false,
+      "buy_reasons": [
+        "距 QQQ 252日收盘高点 10.69%（+20）",
+        "QQQ 收涨，VIX 较峰值回落 1.67 点（+5）"
+      ]
     }
   ]
 }
