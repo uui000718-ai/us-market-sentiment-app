@@ -723,6 +723,18 @@
         "距 QQQ 252日收盘高点 10.69%（+20）",
         "QQQ 收涨，VIX 较峰值回落 1.67 点（+5）"
       ]
+    },
+    {
+      "market_date": "2026-12-24",
+      "version": "dip-v2",
+      "recorded_at": "2026-12-25T02:46:15+00:00",
+      "recommendation": "观望",
+      "decision_score": 25,
+      "is_buy": false,
+      "buy_reasons": [
+        "距 QQQ 252日收盘高点 10.22%（+20）",
+        "QQQ 收涨，VIX 较峰值回落 2.53 点（+5）"
+      ]
     }
   ]
 }
