@@ -1,0 +1,213 @@
+{
+  "schema_version": 7,
+  "legacy_decision": {
+    "score": 0.0,
+    "recommendation": "观望",
+    "extreme_oversold": false,
+    "buy_triggers": 0,
+    "sell_triggers": 0,
+    "available_indicators": 3,
+    "total_indicators": 5,
+    "weights": {
+      "aaii": 20,
+      "ndx_forward_pe": 10,
+      "naaim": 20,
+      "vix": 25,
+      "qqq_rsi": 25
+    },
+    "strengths": {
+      "aaii": 0.0,
+      "ndx_forward_pe": 0.0,
+      "naaim": 0.0,
+      "vix": 0.0,
+      "qqq_rsi": 0.0
+    },
+    "triggers": [],
+    "suppressed_signals": [
+      "NAAIM数据已87天，超过7天有效期，已停止参与综合判断"
+    ]
+  },
+  "generated_at": "2026-12-26T06:09:40+00:00",
+  "market_date": "2026-12-24",
+  "score": 66.1,
+  "label": "贪婪",
+  "mode": "live",
+  "available_indicators": 5,
+  "total_indicators": 6,
+  "indicators": [
+    {
+      "name": "aaii",
+      "label": "AAII 投资者情绪",
+      "score": 55.6,
+      "value": "看多 41.5% / 中性 25.4% / 看空 33.2%",
+      "detail": "多空差 +8.3 个百分点；发布日期 2026-12-23",
+      "weight": 20
+    },
+    {
+      "name": "ndx_forward_pe",
+      "label": "纳斯达克100预估市盈率",
+      "score": null,
+      "value": "不可用",
+      "detail": "Nasdaq估值数据获取失败",
+      "weight": 20
+    },
+    {
+      "name": "naaim",
+      "label": "NAAIM 主动经理暴露指数",
+      "score": 77.0,
+      "value": "76.99",
+      "detail": "4周均值 81.65；NAAIM官方公开表（延迟约三个月）；数据日期 2026-09-30；⚠️ 数据距今87天，已超过7天，不参与综合判断",
+      "weight": 0
+    },
+    {
+      "name": "cftc_positioning",
+      "label": "CFTC机构仓位（参考）",
+      "score": 79.4,
+      "value": "净仓位 +48.1% / 3年百分位 79.4%",
+      "detail": "多仓 59.1% / 空仓 11.0%；净仓位4周均值 +40.1%；数据日期 2026-12-21；仅供参考，权重0%，不参与综合评分",
+      "weight": 0
+    },
+    {
+      "name": "vix",
+      "label": "VIX 恐慌指数",
+      "score": 85.9,
+      "value": "14.82",
+      "detail": "行情日期 2026-12-24",
+      "weight": 20
+    },
+    {
+      "name": "qqq_rsi",
+      "label": "QQQ 日线 RSI",
+      "score": 56.9,
+      "value": "RSI6 68.46 / RSI14 56.88 / RSI21 53.07",
+      "detail": "行情日期 2026-12-24；RSI6 < 30 触发买入分，≤ 20 为极度超卖",
+      "weight": 20
+    }
+  ],
+  "ndx_52_week": {
+    "latest": 28003.509765625,
+    "high": 31224.470703125,
+    "is_new_high": false,
+    "drawdown_pct": 10.315502120513576,
+    "sessions": 252,
+    "date": "2026-12-24",
+    "source": "Yahoo Finance ^NDX"
+  },
+  "decision": {
+    "version": "dip-v2",
+    "score": 25,
+    "eligible": false,
+    "recommendation": "观望",
+    "weights": {
+      "drop": 25,
+      "oversold": 25,
+      "fear": 25,
+      "trend": 10,
+      "repair": 15
+    },
+    "parts": [
+      {
+        "indicator": "drop",
+        "points": 20,
+        "max": 25,
+        "reason": "距 QQQ 252日收盘高点 10.22%"
+      },
+      {
+        "indicator": "oversold",
+        "points": 0,
+        "max": 25,
+        "reason": "近3日 RSI6 最低 61.05"
+      },
+      {
+        "indicator": "fear",
+        "points": 0,
+        "max": 25,
+        "reason": "近3日 VIX 峰值 17.35，最大偏离10日均线 -19.7%"
+      },
+      {
+        "indicator": "trend",
+        "points": 0,
+        "max": 10,
+        "reason": "QQQ 低于 MA200"
+      },
+      {
+        "indicator": "repair",
+        "points": 5,
+        "max": 15,
+        "reason": "QQQ 收涨，VIX 较峰值回落 2.53 点"
+      }
+    ],
+    "triggers": [
+      {
+        "indicator": "drop",
+        "direction": "buy",
+        "reason": "距 QQQ 252日收盘高点 10.22%（+20）"
+      },
+      {
+        "indicator": "repair",
+        "direction": "buy",
+        "reason": "QQQ 收涨，VIX 较峰值回落 2.53 点（+5）"
+      }
+    ],
+    "blocked": [
+      "近3日未超卖",
+      "VIX 未现恐慌",
+      "低于 MA200，等待 QQQ 收涨且 VIX 从近3日收盘峰值回落 ≥3 点",
+      "总分不足 60"
+    ],
+    "suppressed_signals": [],
+    "available_indicators": 5,
+    "total_indicators": 5
+  },
+  "reminders": [],
+  "errors": [
+    "ndx_pe: TimeoutError: The read operation timed out"
+  ],
+  "disclaimer": "规则信号仅供信息参考，不构成投资建议。超卖不等于止跌；请留意各项数据的观测日期。",
+  "buy_signal_history": [
+    {
+      "version": "v1",
+      "market_date": "2026-09-18",
+      "recorded_at": "2026-09-19T11:33:30+00:00",
+      "recommendation": "建议买入",
+      "decision_score": 37.5,
+      "buy_reasons": [
+        "AAII看跌 53.3% > 45%（强买入）",
+        "纳指100预估市盈率 22.99x < 23x（强买入）"
+      ]
+    },
+    {
+      "version": "v1",
+      "market_date": "2026-10-14",
+      "recorded_at": "2026-10-14T12:55:28+00:00",
+      "recommendation": "建议买入",
+      "decision_score": 21.9,
+      "buy_reasons": [
+        "纳指100预估市盈率 23.32x < 24x",
+        "QQQ RSI6 26.85 < 30"
+      ]
+    },
+    {
+      "version": "v1",
+      "market_date": "2026-10-21",
+      "recorded_at": "2026-10-21T12:59:41+00:00",
+      "recommendation": "建议买入",
+      "decision_score": 31.2,
+      "buy_reasons": [
+        "AAII看跌 45.8% > 45%（强买入）",
+        "纳指100预估市盈率 23.14x < 24x"
+      ]
+    },
+    {
+      "version": "v1",
+      "market_date": "2026-10-30",
+      "recorded_at": "2026-10-30T14:18:23+00:00",
+      "recommendation": "建议买入",
+      "decision_score": 28.1,
+      "buy_reasons": [
+        "纳指100预估市盈率 21.87x < 23x（强买入）",
+        "QQQ RSI6 26.61 < 30"
+      ]
+    }
+  ]
+}
