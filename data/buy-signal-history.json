@@ -768,6 +768,17 @@
       "buy_reasons": [
         "距 QQQ 252日收盘高点 11.70%（+20）"
       ]
+    },
+    {
+      "market_date": "2026-12-31",
+      "version": "dip-v2",
+      "recorded_at": "2027-01-01T03:15:45+00:00",
+      "recommendation": "观望",
+      "decision_score": 20,
+      "is_buy": false,
+      "buy_reasons": [
+        "距 QQQ 252日收盘高点 12.64%（+20）"
+      ]
     }
   ]
 }
