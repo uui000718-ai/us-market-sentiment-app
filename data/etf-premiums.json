@@ -1,0 +1,675 @@
+{
+  "schema_version": 2,
+  "basis": "iopv",
+  "history_mode": "daily-close-iopv",
+  "fetched_at": "2027-01-02T06:42:27+00:00",
+  "window": {
+    "trading_days": 120,
+    "from": "2026-11-06",
+    "to": "2026-12-31"
+  },
+  "min_percentile_samples": 20,
+  "methodology": {
+    "current": "同一行情快照的场内价格 / IOPV - 1；与行情溢价字段交叉校验，不使用单位净值替代",
+    "history": "每日收盘后采集IOPV参考溢价；仅统计已验证的同口径记录，最多保留120个交易日",
+    "percentile": "同口径收盘样本中溢价率小于等于当前值的比例；少于20个有效样本时暂不展示"
+  },
+  "source": {
+    "name": "腾讯财经公开ETF行情（非交易所授权实时行情）",
+    "homepage": "https://gu.qq.com/",
+    "api": "https://qt.gtimg.cn/q="
+  },
+  "migration": "旧记录混有单位净值口径，未导入IOPV统计；不伪造历史IOPV数据",
+  "funds": [
+    {
+      "code": "159501",
+      "name": "嘉实纳斯达克100ETF",
+      "current": {
+        "price": 2.025,
+        "iopv": 1.7268,
+        "premium": 17.2689,
+        "vendor_premium": 17.27,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:51+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 10.3,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 18%",
+          "count": 10
+        },
+        {
+          "key": "low",
+          "label": "18%–20%",
+          "count": 15
+        },
+        {
+          "key": "medium",
+          "label": "20%–22%",
+          "count": 11
+        },
+        {
+          "key": "high",
+          "label": "22%–24%",
+          "count": 3
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 24%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159696",
+      "name": "易方达纳斯达克100ETF",
+      "current": {
+        "price": 2.02,
+        "iopv": 1.7125,
+        "premium": 17.9562,
+        "vendor_premium": 17.96,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:51+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 33.3,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 18%",
+          "count": 13
+        },
+        {
+          "key": "low",
+          "label": "18%–20%",
+          "count": 17
+        },
+        {
+          "key": "medium",
+          "label": "20%–22%",
+          "count": 7
+        },
+        {
+          "key": "high",
+          "label": "22%–24%",
+          "count": 2
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 24%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "513870",
+      "name": "富国纳斯达克100ETF",
+      "current": {
+        "price": 2.037,
+        "iopv": 1.7511,
+        "premium": 16.3269,
+        "vendor_premium": 16.33,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:55+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 46.2,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 14%",
+          "count": 1
+        },
+        {
+          "key": "low",
+          "label": "14%–16%",
+          "count": 14
+        },
+        {
+          "key": "medium",
+          "label": "16%–18%",
+          "count": 17
+        },
+        {
+          "key": "high",
+          "label": "18%–20%",
+          "count": 5
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 20%",
+          "count": 2
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159632",
+      "name": "华安纳斯达克100ETF",
+      "current": {
+        "price": 2.409,
+        "iopv": 2.0902,
+        "premium": 15.2521,
+        "vendor_premium": 15.25,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:24+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 48.7,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 14%",
+          "count": 8
+        },
+        {
+          "key": "low",
+          "label": "14%–16%",
+          "count": 15
+        },
+        {
+          "key": "medium",
+          "label": "16%–18%",
+          "count": 13
+        },
+        {
+          "key": "high",
+          "label": "18%–20%",
+          "count": 3
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 20%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159659",
+      "name": "招商纳斯达克100ETF",
+      "current": {
+        "price": 2.322,
+        "iopv": 1.9895,
+        "premium": 16.7127,
+        "vendor_premium": 16.71,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:30+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 41.0,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 16%",
+          "count": 7
+        },
+        {
+          "key": "low",
+          "label": "16%–18%",
+          "count": 20
+        },
+        {
+          "key": "medium",
+          "label": "18%–20%",
+          "count": 10
+        },
+        {
+          "key": "high",
+          "label": "20%–22%",
+          "count": 2
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 22%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159509",
+      "name": "景顺长城纳斯达克科技ETF",
+      "current": {
+        "price": 2.82,
+        "iopv": 1.9964,
+        "premium": 41.2543,
+        "vendor_premium": 41.25,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:15+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 76.9,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 35%",
+          "count": 2
+        },
+        {
+          "key": "low",
+          "label": "35%–40%",
+          "count": 23
+        },
+        {
+          "key": "medium",
+          "label": "40%–45%",
+          "count": 13
+        },
+        {
+          "key": "high",
+          "label": "45%–50%",
+          "count": 1
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 50%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "513100",
+      "name": "国泰纳斯达克100ETF",
+      "current": {
+        "price": 2.181,
+        "iopv": 1.8379,
+        "premium": 18.668,
+        "vendor_premium": 18.67,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:46+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 43.6,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 16%",
+          "count": 1
+        },
+        {
+          "key": "low",
+          "label": "16%–18%",
+          "count": 10
+        },
+        {
+          "key": "medium",
+          "label": "18%–20%",
+          "count": 14
+        },
+        {
+          "key": "high",
+          "label": "20%–22%",
+          "count": 13
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 22%",
+          "count": 1
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159941",
+      "name": "广发纳斯达克100ETF",
+      "current": {
+        "price": 1.62,
+        "iopv": 1.3731,
+        "premium": 17.9812,
+        "vendor_premium": 17.98,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:54+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 59.0,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 16%",
+          "count": 7
+        },
+        {
+          "key": "low",
+          "label": "16%–18%",
+          "count": 16
+        },
+        {
+          "key": "medium",
+          "label": "18%–20%",
+          "count": 13
+        },
+        {
+          "key": "high",
+          "label": "20%–22%",
+          "count": 3
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 22%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "513300",
+      "name": "华夏纳斯达克100ETF",
+      "current": {
+        "price": 2.679,
+        "iopv": 2.2833,
+        "premium": 17.3302,
+        "vendor_premium": 17.33,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:41+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 59.0,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 14%",
+          "count": 1
+        },
+        {
+          "key": "low",
+          "label": "14%–16%",
+          "count": 13
+        },
+        {
+          "key": "medium",
+          "label": "16%–18%",
+          "count": 14
+        },
+        {
+          "key": "high",
+          "label": "18%–20%",
+          "count": 10
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 20%",
+          "count": 1
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159660",
+      "name": "汇添富纳斯达克100ETF",
+      "current": {
+        "price": 2.324,
+        "iopv": 2.0102,
+        "premium": 15.6104,
+        "vendor_premium": 15.61,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:45+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 48.7,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 14%",
+          "count": 5
+        },
+        {
+          "key": "low",
+          "label": "14%–16%",
+          "count": 14
+        },
+        {
+          "key": "medium",
+          "label": "16%–18%",
+          "count": 15
+        },
+        {
+          "key": "high",
+          "label": "18%–20%",
+          "count": 4
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 20%",
+          "count": 1
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "513390",
+      "name": "博时纳斯达克100ETF",
+      "current": {
+        "price": 2.383,
+        "iopv": 2.0634,
+        "premium": 15.489,
+        "vendor_premium": 15.49,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:37+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 46.2,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 14%",
+          "count": 4
+        },
+        {
+          "key": "low",
+          "label": "14%–16%",
+          "count": 15
+        },
+        {
+          "key": "medium",
+          "label": "16%–18%",
+          "count": 17
+        },
+        {
+          "key": "high",
+          "label": "18%–20%",
+          "count": 3
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 20%",
+          "count": 0
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "159513",
+      "name": "大成纳斯达克100ETF",
+      "current": {
+        "price": 1.748,
+        "iopv": 1.5307,
+        "premium": 14.1961,
+        "vendor_premium": 14.2,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:45+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 48.7,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 12%",
+          "count": 1
+        },
+        {
+          "key": "low",
+          "label": "12%–14%",
+          "count": 16
+        },
+        {
+          "key": "medium",
+          "label": "14%–16%",
+          "count": 13
+        },
+        {
+          "key": "high",
+          "label": "16%–18%",
+          "count": 8
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 18%",
+          "count": 1
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    },
+    {
+      "code": "513110",
+      "name": "华泰柏瑞纳斯达克100ETF",
+      "current": {
+        "price": 2.411,
+        "iopv": 2.1124,
+        "premium": 14.1356,
+        "vendor_premium": 14.14,
+        "quote_date": "2026-12-31",
+        "quote_at": "2026-12-31T16:14:57+08:00",
+        "retrieved_at": "2027-01-02T06:42:27+00:00",
+        "source": "tencent-quote",
+        "basis": "iopv",
+        "retained": false,
+        "status": "stale"
+      },
+      "sample_count": 39,
+      "percentile": 48.7,
+      "distribution": [
+        {
+          "key": "discount",
+          "label": "< 12%",
+          "count": 1
+        },
+        {
+          "key": "low",
+          "label": "12%–14%",
+          "count": 16
+        },
+        {
+          "key": "medium",
+          "label": "14%–16%",
+          "count": 15
+        },
+        {
+          "key": "high",
+          "label": "16%–18%",
+          "count": 6
+        },
+        {
+          "key": "extreme",
+          "label": "≥ 18%",
+          "count": 1
+        }
+      ],
+      "history_from": "2026-11-06",
+      "history_to": "2026-12-31",
+      "history_status": "accumulating",
+      "error": ""
+    }
+  ]
+}

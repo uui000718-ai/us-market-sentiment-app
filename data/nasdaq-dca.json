@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2027-01-02T06:42:26+00:00",
+  "source": {
+    "homepage": "https://www.btcdca.me/nasdaq/",
+    "top_score": "https://www.btcdca.me/nasdaq/api/score",
+    "dimensions": "https://www.btcdca.me/nasdaq/api/score-12d"
+  },
+  "top": {
+    "advice": "🟡 标准区-标准定投",
+    "dataQuality": {
+      "fresh": false,
+      "sources": {
+        "dxy": "Yahoo Finance",
+        "fgi": "CNN Fear&Greed(cache)",
+        "pb": "estimated-from-PE",
+        "pe": "Yahoo Finance",
+        "price": "Yahoo Finance",
+        "technical": "Yahoo Finance",
+        "vix": "Yahoo Finance",
+        "yield10y": "Yahoo Finance"
+      },
+      "staleFields": [
+        "pb",
+        "fgi"
+      ]
+    },
+    "eventType": "🟡 标准区",
+    "indicators": {
+      "macro": {
+        "dxy": 107.44,
+        "score": 59.0,
+        "vix": 17.69,
+        "yield10y": 5.2
+      },
+      "sentiment": {
+        "classification": "Neutral",
+        "fearGreed": 41,
+        "score": 57.0
+      },
+      "technical": {
+        "ma200Ratio": 0.961,
+        "ma50Ratio": 0.991,
+        "rsi": 63.75,
+        "score": 54.5
+      },
+      "valuation": {
+        "detail": {
+          "erp": 18.6,
+          "pb": 58.0,
+          "pe": 58.9,
+          "peg": 50.0,
+          "roe": 95
+        },
+        "erp": -1.18,
+        "pb": 6.0,
+        "pe": 24.88,
+        "peg": 1.5,
+        "roe": 25.0,
+        "score": 48.0
+      }
+    },
+    "indicatorsChanged": false,
+    "lastUpdate": "2027-01-02 14:42:25",
+    "multiplier": 0.97,
+    "priceChange": -1.06,
+    "qqqPrice": 27264.359375,
+    "riskControl": {
+      "active": false,
+      "flags": []
+    },
+    "scoreChange": -1,
+    "status": "标准区-标准定投",
+    "timestamp": 1798872145597,
+    "totalScore": 53,
+    "weights": {
+      "macro": 20,
+      "sentiment": 20,
+      "technical": 25,
+      "valuation": 35
+    },
+    "yesterdayScore": 54
+  },
+  "twelve": {
+    "dimensions": {
+      "aaii": {
+        "dataType": "pending",
+        "note": "数据源接入中，权重已再分配至VIX/FGI",
+        "score": null,
+        "value": null
+      },
+      "bollinger": {
+        "dataType": "live",
+        "score": 51.0,
+        "value": 0.56
+      },
+      "dxy": {
+        "dataType": "Yahoo Finance",
+        "score": 27.7,
+        "value": 107.44
+      },
+      "fearGreed": {
+        "dataType": "CNN Fear&Greed(cache)",
+        "score": 57.0,
+        "value": 41
+      },
+      "ma200": {
+        "dataType": "live",
+        "score": 77.0,
+        "value": 0.961
+      },
+      "ma50": {
+        "dataType": "live",
+        "score": 60.4,
+        "value": 0.991
+      },
+      "macd": {
+        "dataType": "live",
+        "score": 47.5,
+        "value": 110.4
+      },
+      "pb": {
+        "dataType": "estimated",
+        "score": 58.0,
+        "value": 6.0
+      },
+      "pe": {
+        "dataType": "Yahoo Finance",
+        "score": 58.9,
+        "value": 24.88
+      },
+      "rsi": {
+        "dataType": "live",
+        "score": 39.5,
+        "value": 63.7
+      },
+      "vix": {
+        "dataType": "Yahoo Finance",
+        "score": 59.1,
+        "value": 17.69
+      },
+      "yield10y": {
+        "dataType": "Yahoo Finance",
+        "score": 22.0,
+        "value": 5.2
+      }
+    },
+    "multiplier": 0.95,
+    "score": 52,
+    "success": true,
+    "timestamp": "2027-01-02T14:41:26.071016",
+    "weights": {
+      "bollinger": 7,
+      "dxy": 6,
+      "fearGreed": 12,
+      "ma200": 8,
+      "ma50": 10,
+      "macd": 10,
+      "pb": 8,
+      "pe": 12,
+      "rsi": 8,
+      "vix": 12,
+      "yield10y": 7
+    }
+  }
+}
